@@ -1,0 +1,25 @@
+/* ===================================================================
+ * Tema: Rustic Sage
+ * Hijau sage alami, earthy. Untuk konsep outdoor / garden party.
+ * =================================================================== */
+:root[data-theme="rustic-sage"] {
+    --theme-primary: #7c8f6f;
+    --theme-primary-rgb: 124, 143, 111;
+    --theme-accent: #e8efe2;
+    --theme-accent-rgb: 232, 239, 226;
+
+    --theme-bg-light: #fbfcf9;
+    --theme-bg-dark: #141a13;
+    --theme-surface-light: #f2f6ee;
+    --theme-surface-dark: #1f2a1d;
+    --theme-card-light: #ffffff;
+    --theme-card-dark: #18201a;
+
+    --theme-text-light: #2f3a2a;
+    --theme-text-dark: #eef3ea;
+
+    --theme-font-heading: 'Sacramento', cursive;
+    --theme-font-body: 'Josefin Sans', sans-serif;
+    --theme-radius: 1.25rem;
+    --theme-ornament: none;
+}

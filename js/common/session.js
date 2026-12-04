@@ -49,6 +49,36 @@ export const session = (() => {
     const isAdmin = () => String(getToken() ?? '.').split('.').length === 3;
 
     /**
+     * @param {{ name: string, email: string, password: string }} body
+     * @returns {Promise<object>}
+     */
+    const register = (body) => request(HTTP_POST, '/api/auth/register').body(body).send();
+
+    /**
+     * @param {string} token
+     * @returns {Promise<object>}
+     */
+    const verifyEmail = (token) => request(HTTP_GET, `/api/auth/verify?token=${encodeURIComponent(token)}`).send();
+
+    /**
+     * @param {{ email: string }} body
+     * @returns {Promise<object>}
+     */
+    const resendVerification = (body) => request(HTTP_POST, '/api/auth/resend').body(body).send();
+
+    /**
+     * @param {{ email: string }} body
+     * @returns {Promise<object>}
+     */
+    const forgotPassword = (body) => request(HTTP_POST, '/api/auth/forgot').body(body).send();
+
+    /**
+     * @param {{ token: string, password: string }} body
+     * @returns {Promise<object>}
+     */
+    const resetPassword = (body) => request(HTTP_POST, '/api/auth/reset').body(body).send();
+
+    /**
      * @param {string} token
      * @returns {Promise<object>}
      */
@@ -100,6 +130,22 @@ export const session = (() => {
     };
 
     /**
+     * Role dari payload JWT ('super_admin' | 'tenant' | null).
+     * @returns {string|null}
+     */
+    const getRole = () => decode()?.role ?? null;
+
+    /**
+     * @returns {boolean}
+     */
+    const isSuperAdmin = () => getRole() === 'super_admin';
+
+    /**
+     * @returns {boolean}
+     */
+    const isTenant = () => getRole() === 'tenant';
+
+    /**
      * @returns {void}
      */
     const init = () => {
@@ -114,6 +160,14 @@ export const session = (() => {
         logout,
         decode,
         isAdmin,
+        isTenant,
+        getRole,
+        isSuperAdmin,
+        register,
+        verifyEmail,
+        resendVerification,
+        forgotPassword,
+        resetPassword,
         setToken,
         getToken,
     };

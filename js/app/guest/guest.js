@@ -2,6 +2,8 @@ import { video } from './video.js';
 import { image } from './image.js';
 import { audio } from './audio.js';
 import { progress } from './progress.js';
+import { render } from './render.js';
+import { themeSkin } from './theme-skin.js';
 import { util } from '../../common/util.js';
 import { bs } from '../../libs/bootstrap.js';
 import { loader } from '../../libs/loader.js';
@@ -247,19 +249,27 @@ export const guest = (() => {
      */
     const buildGoogleCalendar = () => {
         /**
-         * @param {string} d 
+         * @param {string} d format "YYYY-MM-DD HH:mm"
          * @returns {string}
          */
         const formatDate = (d) => (new Date(d.replace(' ', 'T') + ':00Z')).toISOString().replace(/[-:]/g, '').split('.').shift();
 
+        const inv = render.get();
+        const akad = inv?.data?.events?.akad ?? {};
+        const h = inv?.data?.headline ?? {};
+
+        const date = akad.date ?? '2024-01-01';
+        const startTime = /^\d{2}:\d{2}$/.test(String(akad.timeStart)) ? akad.timeStart : '09:00';
+        const endTime = /^\d{2}:\d{2}$/.test(String(akad.timeEnd)) ? akad.timeEnd : '10:00';
+
         const url = new URL('https://calendar.google.com/calendar/render');
         const data = new URLSearchParams({
             action: 'TEMPLATE',
-            text: 'The Wedding of Wahyu and Riski',
-            dates: `${formatDate('2023-03-15 10:00')}/${formatDate('2023-03-15 11:00')}`,
-            details: 'Tanpa mengurangi rasa hormat, kami mengundang Anda untuk berkenan menghadiri acara pernikahan kami. Terima kasih atas perhatian dan doa restu Anda, yang menjadi kebahagiaan serta kehormatan besar bagi kami.',
-            location: 'RT 10 RW 02, Desa Pajerukan, Kec. Kalibagor, Kab. Banyumas, Jawa Tengah 53191.',
-            ctz: config.get('tz'),
+            text: `The Wedding of ${h.coupleLabel ?? 'Wahyu & Riski'}`,
+            dates: `${formatDate(`${date} ${startTime}`)}/${formatDate(`${date} ${endTime}`)}`,
+            details: h.invitationText ?? '',
+            location: akad.address ?? '',
+            ctz: inv?.tz ?? config.get('tz') ?? 'Asia/Jakarta',
         });
 
         url.search = data.toString();
@@ -314,9 +324,9 @@ export const guest = (() => {
     };
 
     /**
-     * @returns {void}
+     * @returns {Promise<void>}
      */
-    const pageLoaded = () => {
+    const pageLoaded = async () => {
         lang.init();
         offline.init();
         comment.init();
@@ -325,12 +335,24 @@ export const guest = (() => {
         config = storage('config');
         information = storage('information');
 
+        const token = document.body.getAttribute('data-key');
+        const slug = document.body.getAttribute('data-slug');
+        const params = new URLSearchParams(window.location.search);
+
+        // Hidrasi konten undangan HARUS sebelum media di-init,
+        // karena image.init() mengambil snapshot elemen <img> saat itu juga.
+        if (slug && slug.length > 0) {
+            try {
+                await render.hydrate(slug);
+            } catch {
+                // gagal hidrasi: template default tetap tampil
+            }
+        }
+
         const vid = video.init();
         const img = image.init();
         const aud = audio.init();
         const lib = loaderLibs();
-        const token = document.body.getAttribute('data-key');
-        const params = new URLSearchParams(window.location.search);
 
         window.addEventListener('resize', util.debounce(slide));
         document.addEventListener('undangan.progress.done', () => booting());
@@ -384,6 +406,9 @@ export const guest = (() => {
      * @returns {object}
      */
     const init = () => {
+        // Terapkan tema dari query (?theme=slug) untuk pratinjau.
+        themeSkin.applyFromQuery();
+
         theme.init();
         session.init();
 

@@ -1,0 +1,25 @@
+/* ===================================================================
+ * Tema: Elegant Rose
+ * Rose lembut dengan aksen marun. Cocok untuk acara formal & romantis.
+ * =================================================================== */
+:root[data-theme="elegant-rose"] {
+    --theme-primary: #b76e79;
+    --theme-primary-rgb: 183, 110, 121;
+    --theme-accent: #f4e4e1;
+    --theme-accent-rgb: 244, 228, 225;
+
+    --theme-bg-light: #fffaf9;
+    --theme-bg-dark: #1b1113;
+    --theme-surface-light: #fdf2f0;
+    --theme-surface-dark: #2a1a1d;
+    --theme-card-light: #ffffff;
+    --theme-card-dark: #23151a;
+
+    --theme-text-light: #3d2b2f;
+    --theme-text-dark: #f7ecea;
+
+    --theme-font-heading: 'Sacramento', cursive;
+    --theme-font-body: 'Josefin Sans', sans-serif;
+    --theme-radius: 1.5rem;
+    --theme-ornament: none;
+}

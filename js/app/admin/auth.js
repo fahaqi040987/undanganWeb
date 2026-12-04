@@ -13,6 +13,38 @@ export const auth = (() => {
     let user = null;
 
     /**
+     * Tampilkan salah satu panel autentikasi di dalam modal.
+     * @param {'login'|'register'|'forgot'|'reset'} name
+     * @returns {void}
+     */
+    const switchPane = (name) => {
+        const button = document.getElementById(`auth-tab-${name}`);
+
+        if (button) {
+            bs.tab(button.id).show();
+        }
+    };
+
+    /**
+     * @param {string} id
+     * @returns {string}
+     */
+    const value = (id) => document.getElementById(id)?.value ?? '';
+
+    /**
+     * @param {string} id
+     * @param {string} text
+     * @returns {void}
+     */
+    const fill = (id, text) => {
+        const el = document.getElementById(id);
+
+        if (el) {
+            el.value = text;
+        }
+    };
+
+    /**
      * @param {HTMLButtonElement} button
      * @returns {void}
      */
@@ -31,11 +63,151 @@ export const auth = (() => {
                 formPassword.value = null;
                 bs.modal('mainModal').hide();
             }
+        }).catch(() => {
+            // pesan error sudah ditampilkan oleh request.js
         }).finally(() => {
             btn.restore();
             formEmail.disabled = false;
             formPassword.disabled = false;
         });
+    };
+
+    /**
+     * @param {HTMLButtonElement} button
+     * @returns {void}
+     */
+    const register = (button) => {
+        const name = value('registerName').trim();
+        const email = value('registerEmail').trim();
+        const password = value('registerPassword');
+        const confirm = value('registerPasswordConfirm');
+
+        if (name.length < 2) {
+            util.notify('Nama minimal 2 karakter').warning();
+            return;
+        }
+
+        if (email.length < 5) {
+            util.notify('Email tidak valid').warning();
+            return;
+        }
+
+        if (password.length < 8) {
+            util.notify('Password minimal 8 karakter').warning();
+            return;
+        }
+
+        if (password !== confirm) {
+            util.notify('Konfirmasi password tidak sama').warning();
+            return;
+        }
+
+        const btn = util.disableButton(button);
+
+        session.register({ name, email, password }).then((res) => {
+            util.notify(res.message ?? 'Akun berhasil dibuat').success();
+
+            fill('loginEmail', email);
+            fill('registerName', '');
+            fill('registerEmail', '');
+            fill('registerPassword', '');
+            fill('registerPasswordConfirm', '');
+
+            switchPane('login');
+        }).catch(() => {
+            // ditangani request.js
+        }).finally(() => btn.restore());
+    };
+
+    /**
+     * @param {HTMLButtonElement} button
+     * @returns {void}
+     */
+    const forgot = (button) => {
+        const email = value('forgotEmail').trim();
+
+        if (email.length < 5) {
+            util.notify('Email tidak valid').warning();
+            return;
+        }
+
+        const btn = util.disableButton(button);
+
+        session.forgotPassword({ email }).then((res) => {
+            util.notify(res.message ?? 'Tautan reset telah dikirim').info();
+            fill('forgotEmail', '');
+            switchPane('login');
+        }).catch(() => {
+            // ditangani request.js
+        }).finally(() => btn.restore());
+    };
+
+    /**
+     * @param {HTMLButtonElement} button
+     * @returns {void}
+     */
+    const reset = (button) => {
+        const token = value('resetToken');
+        const password = value('resetPassword');
+        const confirm = value('resetPasswordConfirm');
+
+        if (password.length < 8) {
+            util.notify('Password minimal 8 karakter').warning();
+            return;
+        }
+
+        if (password !== confirm) {
+            util.notify('Konfirmasi password tidak sama').warning();
+            return;
+        }
+
+        const btn = util.disableButton(button);
+
+        session.resetPassword({ token, password }).then((res) => {
+            util.notify(res.message ?? 'Password berhasil diperbarui').success();
+
+            fill('resetToken', '');
+            fill('resetPassword', '');
+            fill('resetPasswordConfirm', '');
+
+            switchPane('login');
+        }).catch(() => {
+            // ditangani request.js
+        }).finally(() => btn.restore());
+    };
+
+    /**
+     * Tangani ?verify=<token> dan ?reset=<token> dari tautan email.
+     * @returns {Promise<void>}
+     */
+    const handleUrlAuth = async () => {
+        const params = new URLSearchParams(window.location.search);
+        const verifyToken = params.get('verify');
+        const resetToken = params.get('reset');
+
+        if (!verifyToken && !resetToken) {
+            return;
+        }
+
+        window.history.replaceState({}, document.title, window.location.pathname);
+
+        if (verifyToken) {
+            try {
+                await session.verifyEmail(verifyToken);
+                util.notify('Email berhasil diverifikasi. Silakan masuk.').success();
+            } catch {
+                // ditangani request.js
+            }
+
+            switchPane('login');
+        }
+
+        if (resetToken) {
+            fill('resetToken', resetToken);
+            switchPane('reset');
+        }
+
+        bs.modal('mainModal').show();
     };
 
     /**
@@ -46,6 +218,7 @@ export const auth = (() => {
 
         user.clear();
         session.logout();
+        switchPane('login');
         bs.modal('mainModal').show();
     };
 
@@ -82,6 +255,10 @@ export const auth = (() => {
     return {
         init,
         login,
+        register,
+        forgot,
+        reset,
+        handleUrlAuth,
         clearSession,
         getDetailUser,
         getUserStorage,

@@ -1,5 +1,8 @@
 import { auth } from './auth.js';
 import { navbar } from './navbar.js';
+import { themePicker } from './theme-picker.js';
+import { invitationForm } from './invitation-form.js';
+import { billing } from './billing.js';
 import { util } from '../../common/util.js';
 import { dto } from '../../connection/dto.js';
 import { theme } from '../../common/theme.js';
@@ -33,6 +36,10 @@ export const admin = (() => {
 
         storage('config').set('tenor_key', res.data.tenor_key);
         document.dispatchEvent(new Event('undangan.session'));
+
+        themePicker.init(res.data.theme_id);
+        invitationForm.init();
+        billing.init();
 
         request(HTTP_GET, '/api/stats').token(session.getToken()).withCache(1000 * 30).withForceCache().send().then((resp) => {
             document.getElementById('count-comment').textContent = String(resp.data.comments).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
@@ -326,6 +333,8 @@ export const admin = (() => {
             window.history.replaceState({}, document.title, window.location.pathname);
         }
 
+        auth.handleUrlAuth();
+
         session.isValid() ? getUserStats() : auth.clearSession();
     };
 
@@ -355,6 +364,9 @@ export const admin = (() => {
             admin: {
                 auth,
                 navbar,
+                themePicker,
+                invitationForm,
+                billing,
                 logout,
                 tenor,
                 download,

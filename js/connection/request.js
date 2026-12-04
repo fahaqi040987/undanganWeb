@@ -470,5 +470,21 @@ export const request = (method, path) => {
             req.body = JSON.stringify(body);
             return this;
         },
+        /**
+         * Kirim FormData (unggah berkas). Content-Type dibiarkan
+         * diatur otomatis oleh browser agar boundary benar.
+         * @param {FormData} formData
+         * @returns {ReturnType<typeof request>}
+         */
+        bodyForm(formData) {
+            if (req.method === HTTP_GET) {
+                throw new Error('GET method does not support body');
+            }
+
+            Object.keys(defaultJSON).forEach((k) => req.headers.delete(k));
+            req.body = formData;
+
+            return this;
+        },
     };
 };

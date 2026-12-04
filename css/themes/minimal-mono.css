@@ -1,0 +1,25 @@
+/* ===================================================================
+ * Tema: Minimal Mono
+ * Monokrom bersih tanpa ornamen. Fokus pada tipografi dan foto.
+ * =================================================================== */
+:root[data-theme="minimal-mono"] {
+    --theme-primary: #4a4a4a;
+    --theme-primary-rgb: 74, 74, 74;
+    --theme-accent: #d9d9d9;
+    --theme-accent-rgb: 217, 217, 217;
+
+    --theme-bg-light: #ffffff;
+    --theme-bg-dark: #111111;
+    --theme-surface-light: #f5f5f5;
+    --theme-surface-dark: #1c1c1c;
+    --theme-card-light: #fafafa;
+    --theme-card-dark: #191919;
+
+    --theme-text-light: #1a1a1a;
+    --theme-text-dark: #f0f0f0;
+
+    --theme-font-heading: 'Sacramento', cursive;
+    --theme-font-body: 'Josefin Sans', sans-serif;
+    --theme-radius: 0.5rem;
+    --theme-ornament: none;
+}

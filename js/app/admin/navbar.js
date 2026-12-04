@@ -34,8 +34,35 @@ export const navbar = (() => {
         showActiveTab(btn, 'button-setting');
     };
 
+    /**
+     * @param {HTMLElement} btn
+     * @returns {void}
+     */
+    const buttonNavInvitation = (btn) => {
+        showActiveTab(btn, 'button-invitation');
+    };
+
+    /**
+     * @param {HTMLElement} btn
+     * @returns {void}
+     */
+    const buttonNavTheme = (btn) => {
+        showActiveTab(btn, 'button-theme');
+    };
+
+    /**
+     * @param {HTMLElement} btn
+     * @returns {void}
+     */
+    const buttonNavSubscription = (btn) => {
+        showActiveTab(btn, 'button-subscription');
+    };
+
     return {
         buttonNavHome,
+        buttonNavInvitation,
+        buttonNavSubscription,
         buttonNavSetting,
+        buttonNavTheme,
     };
 })();

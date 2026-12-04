@@ -1,0 +1,185 @@
+/* ===================================================================
+ * theme.css — pemetaan token tema ke variabel & komponen Bootstrap.
+ *
+ * Dimuat SETELAH guest.css sehingga aturan di sini menang saat
+ * spesifisitasnya sama (mis. .bg-light-dark milik guest.css).
+ *
+ * Token didefinisikan oleh satu berkas di css/themes/<slug>.css
+ * melalui selector :root[data-theme="<slug>"].
+ * =================================================================== */
+
+/* ---------- Nilai fallback + pemetaan Bootstrap ---------- */
+/* Dipakai bila tema belum ditentukan. Nilai tema asli berada di
+ * css/themes/<slug>.css dengan selector :root[data-theme="<slug>"]
+ * yang spesifisitasnya lebih tinggi. */
+:root {
+    --theme-primary: #0d6efd;
+    --theme-primary-rgb: 13, 110, 253;
+    --theme-accent: #cfe2ff;
+    --theme-accent-rgb: 207, 226, 255;
+
+    --theme-bg-light: #ffffff;
+    --theme-bg-dark: #000000;
+    --theme-surface-light: #f8f9fa;
+    --theme-surface-dark: #212529;
+    --theme-card-light: #ffffff;
+    --theme-card-dark: #2b3035;
+
+    --theme-text-light: #212529;
+    --theme-text-dark: #f8f9fa;
+
+    --theme-font-heading: 'Sacramento', cursive;
+    --theme-font-body: 'Josefin Sans', sans-serif;
+    --theme-radius: 1.25rem;
+    --theme-ornament: none;
+
+    /* Bootstrap: primary & link */
+    --bs-primary: var(--theme-primary);
+    --bs-primary-rgb: var(--theme-primary-rgb);
+    --bs-link-color: var(--theme-primary);
+    --bs-link-color-rgb: var(--theme-primary-rgb);
+    --bs-link-hover-color: var(--theme-primary);
+    --bs-link-hover-color-rgb: var(--theme-primary-rgb);
+    --bs-focus-ring-color: rgba(var(--theme-primary-rgb), 0.25);
+}
+
+/* ---------- Bootstrap: body per mode ---------- */
+html[data-bs-theme="light"] {
+    --bs-body-bg: var(--theme-bg-light);
+    --bs-body-color: var(--theme-text-light);
+}
+
+html[data-bs-theme="dark"] {
+    --bs-body-bg: var(--theme-bg-dark);
+    --bs-body-color: var(--theme-text-dark);
+}
+
+/* ---------- Tipografi ---------- */
+body {
+    font-family: var(--theme-font-body) !important;
+}
+
+.font-esthetic {
+    font-family: var(--theme-font-heading) !important;
+}
+
+/* ---------- Latar bagian ---------- */
+html[data-bs-theme="light"] .bg-light-dark {
+    background-color: var(--theme-surface-light) !important;
+}
+
+html[data-bs-theme="dark"] .bg-light-dark {
+    background-color: var(--theme-surface-dark) !important;
+}
+
+html[data-bs-theme="light"] .bg-white-black {
+    background-color: var(--theme-bg-light) !important;
+}
+
+html[data-bs-theme="dark"] .bg-white-black {
+    background-color: var(--theme-bg-dark) !important;
+}
+
+/* ---------- Kartu (bg-theme-auto) ---------- */
+html[data-bs-theme="light"] .bg-theme-auto {
+    background-color: var(--theme-card-light) !important;
+    border-radius: var(--theme-radius);
+}
+
+html[data-bs-theme="dark"] .bg-theme-auto {
+    background-color: var(--theme-card-dark) !important;
+    border-radius: var(--theme-radius);
+}
+
+/* ---------- Teks aksen ---------- */
+html[data-bs-theme="light"] .text-theme-auto {
+    color: var(--theme-primary);
+}
+
+html[data-bs-theme="dark"] .text-theme-auto {
+    color: var(--theme-text-dark);
+}
+
+/* ---------- Wave separator ---------- */
+html[data-bs-theme="light"] .color-theme-svg {
+    color: var(--theme-bg-light);
+    background-color: var(--theme-surface-light);
+}
+
+html[data-bs-theme="dark"] .color-theme-svg {
+    color: var(--theme-bg-dark);
+    background-color: var(--theme-surface-dark);
+}
+
+/* ---------- Navbar bawah ---------- */
+html[data-bs-theme="light"] .navbar {
+    background-color: rgba(255, 255, 255, 0.75) !important;
+    backdrop-filter: blur(0.5rem);
+}
+
+html[data-bs-theme="dark"] .navbar {
+    background-color: rgba(0, 0, 0, 0.75) !important;
+    backdrop-filter: blur(0.5rem);
+}
+
+/* ---------- Tombol outline ---------- */
+html[data-bs-theme="light"] .btn-outline-auto {
+    --bs-btn-color: var(--theme-primary);
+    --bs-btn-border-color: var(--theme-primary);
+    --bs-btn-hover-color: #ffffff;
+    --bs-btn-hover-bg: var(--theme-primary);
+    --bs-btn-hover-border-color: var(--theme-primary);
+    --bs-btn-focus-shadow-rgb: var(--theme-primary-rgb);
+    --bs-btn-active-color: #ffffff;
+    --bs-btn-active-bg: var(--theme-primary);
+    --bs-btn-active-border-color: var(--theme-primary);
+    --bs-btn-disabled-color: var(--theme-primary);
+    --bs-btn-disabled-bg: transparent;
+    --bs-btn-disabled-border-color: var(--theme-primary);
+    --bs-gradient: none;
+}
+
+html[data-bs-theme="dark"] .btn-outline-auto {
+    --bs-btn-color: var(--theme-primary);
+    --bs-btn-border-color: var(--theme-primary);
+    --bs-btn-hover-color: #111111;
+    --bs-btn-hover-bg: var(--theme-primary);
+    --bs-btn-hover-border-color: var(--theme-primary);
+    --bs-btn-focus-shadow-rgb: var(--theme-primary-rgb);
+    --bs-btn-active-color: #111111;
+    --bs-btn-active-bg: var(--theme-primary);
+    --bs-btn-active-border-color: var(--theme-primary);
+    --bs-btn-disabled-color: var(--theme-primary);
+    --bs-btn-disabled-bg: transparent;
+    --bs-btn-disabled-border-color: var(--theme-primary);
+    --bs-gradient: none;
+}
+
+/* ---------- Tombol primary ---------- */
+/* Bootstrap 5.3 meng-hardcode --bs-btn-* pada .btn-primary,
+ * sehingga harus di-override eksplisit (tidak cukup --bs-primary). */
+.btn-primary {
+    --bs-btn-bg: var(--theme-primary);
+    --bs-btn-border-color: var(--theme-primary);
+    --bs-btn-color: #ffffff;
+    --bs-btn-hover-bg: rgba(var(--theme-primary-rgb), 0.85);
+    --bs-btn-hover-border-color: rgba(var(--theme-primary-rgb), 0.85);
+    --bs-btn-hover-color: #ffffff;
+    --bs-btn-focus-shadow-rgb: var(--theme-primary-rgb);
+    --bs-btn-active-bg: rgba(var(--theme-primary-rgb), 0.75);
+    --bs-btn-active-border-color: rgba(var(--theme-primary-rgb), 0.75);
+    --bs-btn-active-color: #ffffff;
+    --bs-btn-disabled-bg: rgba(var(--theme-primary-rgb), 0.6);
+    --bs-btn-disabled-border-color: rgba(var(--theme-primary-rgb), 0.6);
+    --bs-btn-disabled-color: #ffffff;
+}
+
+/* ---------- Ornamen opsional (tema tertentu) ---------- */
+[data-ornament]::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: var(--theme-ornament);
+    pointer-events: none;
+    z-index: 0;
+}

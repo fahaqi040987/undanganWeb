@@ -4,14 +4,13 @@ import pluginJs from "@eslint/js";
 
 /** @type {import('eslint').Linter.Config[]} */
 export default [
-  { languageOptions: { globals: globals.browser } },
   pluginJs.configs.recommended,
   {
     rules: {
       "semi": ["error", "always"],
       "no-eval": "error",
       "curly": ["error", "all"],
-      "no-unused-vars": ["error", { "args": "none" }],
+      "no-unused-vars": ["error", { "args": "none", "ignoreRestSiblings": true }],
       "eqeqeq": ["error", "always"],
       "no-undef": "error",
       "no-debugger": "error",
@@ -33,6 +32,20 @@ export default [
       "no-else-return": "error",
       "no-floating-decimal": "error",
       "no-nested-ternary": "warn",
+    },
+  },
+  {
+    // Kode browser (frontend)
+    files: ["js/**/*.js"],
+    languageOptions: { globals: globals.browser },
+  },
+  {
+    // Kode Node (backend & konfigurasi)
+    files: ["server/**/*.js", "drizzle.config.js"],
+    languageOptions: { globals: globals.node },
+    rules: {
+      // Logging server memang disengaja (bukan debug sisa).
+      "no-console": "off",
     },
   },
 ];
