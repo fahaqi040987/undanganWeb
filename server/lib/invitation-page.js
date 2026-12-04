@@ -43,15 +43,27 @@ const eventDateTime = (data, fallback) => {
 };
 
 /**
+ * Ganti atribut content pada tag meta yang cocok.
+ * @param {string} html
+ * @param {RegExp} pattern
+ * @param {string} value
+ * @returns {string}
+ */
+const replaceMetaContent = (html, pattern, value) => html.replace(pattern, (tag) => tag.replace(/content="[^"]*"/, `content="${attr(value)}"`));
+
+/**
  * Render index.html sebagai halaman undangan tamu.
  *
  * Template dibaca dari disk lalu atribut kunci disuntik:
  * - <html data-theme>          → tema penyewa
  * - <link id="theme-skin">     → berkas CSS tema
+ * - <title> & meta OG          → judul pasangan (penting untuk pratinjau WhatsApp)
  * - <body data-*>              → slug, access key, api url, audio, waktu akad
  * - window.__INVITATION_SLUG__ → dipakai renderer untuk mengambil data
  *
- * @param {{ slug: string, themeSlug: string, themeCssFile: string, accessKey: string, audioUrl: string, dateTime: string, confetti: boolean, preview: boolean }} opt
+ * @param {{ slug: string, themeSlug: string, themeCssFile: string, accessKey: string,
+ *           audioUrl: string, dateTime: string, confetti: boolean, preview: boolean,
+ *           title: string, description: string, image: string, url: string }} opt
  * @returns {string}
  */
 export const renderInvitationPage = (opt) => {
@@ -66,6 +78,18 @@ export const renderInvitationPage = (opt) => {
         /<link[^>]*id="theme-skin"[^>]*>/,
         `<link rel="stylesheet" id="theme-skin" href="${attr(opt.themeCssFile)}">`,
     );
+
+    // Judul & meta sosial milik penyewa (bukan milik template demo).
+    html = html.replace(/<title>[^<]*<\/title>/i, `<title>${attr(opt.title)}</title>`);
+    html = replaceMetaContent(html, /<meta\s+name="title"[^>]*>/i, opt.title);
+    html = replaceMetaContent(html, /<meta\s+name="description"[^>]*>/i, opt.description);
+    html = replaceMetaContent(html, /<meta\s+property="og:title"[^>]*>/i, opt.title);
+    html = replaceMetaContent(html, /<meta\s+property="og:description"[^>]*>/i, opt.description);
+    html = replaceMetaContent(html, /<meta\s+property="og:site_name"[^>]*>/i, opt.title);
+    html = replaceMetaContent(html, /<meta\s+property="og:image:secure_url"[^>]*>/i, opt.image);
+    html = replaceMetaContent(html, /<meta\s+property="og:image"[^>]*>/i, opt.image);
+    html = replaceMetaContent(html, /<meta\s+property="og:url"[^>]*>/i, opt.url);
+    html = html.replace(/<link rel="canonical"[^>]*>/i, `<link rel="canonical" href="${attr(opt.url)}">`);
 
     const bodyAttrs = [
         'id="invitation-root"',
@@ -106,7 +130,7 @@ export const renderDemoPage = () => {
         'data-slug=""',
         'data-key=""',
         `data-url="${attr(`${config.appUrl}/`)}"`,
-        'data-audio="./assets/music/pure-love-304010.mp3"',
+        'data-audio="/assets/music/pure-love-304010.mp3"',
         'data-time="2024-01-01 09:30:00"',
         'data-confetti="true"',
     ].join(' ');

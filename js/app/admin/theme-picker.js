@@ -151,7 +151,8 @@ export const themePicker = (() => {
         const theme = themes.find((t) => t.id === (themeId ?? selectedId));
         const themeSlug = theme?.slug ?? themeSkin.DEFAULT_SLUG;
 
-        frame.src = `/u/${encodeURIComponent(slug)}?theme=${encodeURIComponent(themeSlug)}`;
+        // Cache-buster: memilih tema yang sama dua kali harus tetap memuat ulang iframe.
+        frame.src = `/u/${encodeURIComponent(slug)}?theme=${encodeURIComponent(themeSlug)}&t=${Date.now()}`;
         bs.modal('modal-theme-preview').show();
     };
 

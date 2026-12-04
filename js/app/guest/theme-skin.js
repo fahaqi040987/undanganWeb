@@ -21,7 +21,9 @@ export const themeSkin = (() => {
      */
     const apply = (slug, cssFile = null) => {
         const target = String(slug || DEFAULT_SLUG);
-        const href = cssFile ?? `./css/themes/${target}.css`;
+        // WAJIB absolut: halaman tamu berada di /u/:slug, sehingga path
+        // relatif (./css/...) akan resolve ke /u/css/... dan 404.
+        const href = cssFile ?? `/css/themes/${target}.css`;
 
         document.documentElement.setAttribute('data-theme', target);
 
