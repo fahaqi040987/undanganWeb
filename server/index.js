@@ -4,16 +4,27 @@ import express from 'express';
 import helmet from 'helmet';
 import cors from 'cors';
 import { config, ensureRuntimeDirs } from './config.js';
-import { closeDb } from './db/client.js';
+import { closeDb, hasSchema } from './db/client.js';
 import { errorHandler, notFoundHandler } from './middleware/error.js';
 import { globalLimiter } from './middleware/ratelimit.js';
 import { apiRouter } from './routes/index.js';
 import { renderDemoPage, renderInvitationPage, resolveDateTime } from './lib/invitation-page.js';
+import { versionScripts } from './lib/asset-version.js';
 import { startExpireJob } from './jobs/expire-subscriptions.js';
 import * as invitationService from './services/invitation.service.js';
 import * as themeService from './services/theme.service.js';
 
 ensureRuntimeDirs();
+
+// Gagal cepat dengan pesan jelas bila skema belum diterapkan.
+if (!hasSchema()) {
+    console.error(`\n[db] Skema belum ada di: ${config.databasePath}`);
+    console.error('     Jalankan salah satu:');
+    console.error('       npm run db:push      (development)');
+    console.error('       npm run db:migrate   (production)');
+    console.error('     lalu: npm run db:seed\n');
+    process.exit(1);
+}
 
 const app = express();
 
@@ -40,10 +51,15 @@ app.use(express.urlencoded({ extended: false, limit: config.limits.jsonBody }));
  * ------------------------------------------------------------------ */
 const staticOptions = { dotfiles: 'deny', index: false, redirect: false };
 
+// Aset gambar/audio/video aman di-cache lama (isinya stabil).
 app.use('/assets', express.static(config.publicDirs.assets, { ...staticOptions, maxAge: '7d' }));
-app.use('/css', express.static(config.publicDirs.css, { ...staticOptions, maxAge: '1h' }));
-app.use('/js', express.static(config.publicDirs.js, { ...staticOptions, maxAge: '1h' }));
-app.use('/dist', express.static(config.publicDirs.dist, { ...staticOptions, maxAge: '1h' }));
+
+// Kode (CSS/JS/bundle) TIDAK boleh di-cache lama: setelah deploy, browser
+// wajib revalidasi (ETag → 304 bila belum berubah). Tanpa ini, HTML baru
+// bisa dipasangkan dengan bundle JS lama dan UI rusak tanpa gejala jelas.
+app.use('/css', express.static(config.publicDirs.css, { ...staticOptions, maxAge: 0, etag: true }));
+app.use('/js', express.static(config.publicDirs.js, { ...staticOptions, maxAge: 0, etag: true }));
+app.use('/dist', express.static(config.publicDirs.dist, { ...staticOptions, maxAge: 0, etag: true }));
 
 /**
  * Bukti transfer TIDAK disajikan publik — hanya lewat route terautentikasi.
@@ -59,6 +75,18 @@ app.use('/api', globalLimiter, apiRouter);
  * Halaman
  * ------------------------------------------------------------------ */
 /**
+ * Kirim HTML dengan versi skrip ter-suntik dan tanpa cache.
+ * HTML wajib revalidate agar tidak pernah dipasangkan dengan bundle JS lama.
+ * @param {import('express').Response} res
+ * @param {string} html
+ * @returns {import('express').Response}
+ */
+const sendHtml = (res, html) => {
+    res.set('Cache-Control', 'no-cache');
+    return res.type('html').send(versionScripts(html));
+};
+
+/**
  * @param {string} file
  * @returns {import('express').RequestHandler}
  */
@@ -69,7 +97,7 @@ const page = (file) => (req, res) => {
         return res.status(404).type('text/plain').send('Halaman belum tersedia.');
     }
 
-    return res.sendFile(target);
+    return sendHtml(res, fs.readFileSync(target, 'utf8'));
 };
 
 /**
@@ -94,7 +122,7 @@ PAGES.forEach(({ route, file }) => app.get(route, page(file)));
  * Halaman demo (template apa adanya, tanpa data penyewa).
  */
 app.get(['/', '/index.html'], (req, res) => {
-    res.type('html').send(renderDemoPage());
+    sendHtml(res, renderDemoPage());
 });
 
 /**
@@ -131,16 +159,23 @@ app.get('/u/:slug', async (req, res) => {
     }
 
     const data = invitation.data ?? {};
+    const couple = data.headline?.coupleLabel ?? config.appName;
+    const coverPath = data.headline?.cover || data.groom?.photo || '/assets/images/bg.webp';
+    const pageUrl = `${config.appUrl}/u/${invitation.slug}`;
 
-    return res.type('html').send(renderInvitationPage({
+    return sendHtml(res, renderInvitationPage({
         slug: invitation.slug,
         themeSlug: theme?.slug ?? invitationService.DEFAULT_THEME_SLUG,
         themeCssFile: theme?.cssFile ?? `/css/themes/${invitationService.DEFAULT_THEME_SLUG}.css`,
         accessKey: invitation.accessKey,
-        audioUrl: data.music ?? './assets/music/pure-love-304010.mp3',
+        audioUrl: data.music ?? '/assets/music/pure-love-304010.mp3',
         dateTime: resolveDateTime(data),
         confetti: Boolean(invitation.isConfettiAnimation),
         preview,
+        title: `Undangan Pernikahan ${couple}`,
+        description: data.headline?.invitationText ?? `Undangan pernikahan ${couple}. Kami mengundang Anda untuk berkenan hadir.`,
+        image: coverPath.startsWith('http') ? coverPath : `${config.appUrl}${coverPath}`,
+        url: pageUrl,
     }));
 });
 

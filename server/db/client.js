@@ -37,6 +37,23 @@ export const ping = () => {
 };
 
 /**
+ * Pastikan skema sudah diterapkan. Tanpa ini, kesalahan muncul sebagai
+ * 500 "no such table" yang membingungkan di setiap request.
+ * @returns {boolean}
+ */
+export const hasSchema = () => {
+    try {
+        const row = sqlite
+            .prepare("select count(*) as total from sqlite_master where type = 'table' and name in ('users', 'invitations')")
+            .get();
+
+        return Number(row?.total ?? 0) === 2;
+    } catch {
+        return false;
+    }
+};
+
+/**
  * Tutup koneksi (untuk graceful shutdown / script).
  * @returns {void}
  */

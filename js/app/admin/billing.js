@@ -332,6 +332,7 @@ export const billing = (() => {
         request(HTTP_POST, `/api/orders/${encodeURIComponent(activeOrder.id)}/proof`)
             .token(session.getToken())
             .bodyForm(formData)
+            .withTimeout(120000)
             .send()
             .then((res) => {
                 util.notify(res.message ?? 'Bukti terkirim').success();
