@@ -94,24 +94,30 @@ export const consoleApp = (() => {
         const password = document.getElementById('consolePassword');
         const btn = util.disableButton(button);
 
-        session.login({ email: email.value, password: password.value }).then((ok) => {
-            if (!ok) {
-                return;
-            }
+        // Dibungkus Promise.resolve agar error sinkron tetap memicu .finally
+        // (kalau tidak, tombol tertahan di "Loading" selamanya).
+        Promise.resolve()
+            .then(() => session.login({ email: email.value, password: password.value }))
+            .then((ok) => {
+                if (!ok) {
+                    return;
+                }
 
-            if (!session.isSuperAdmin()) {
-                session.logout();
-                util.notify('Akun ini bukan super admin').error();
-                return;
-            }
+                if (!session.isSuperAdmin()) {
+                    session.logout();
+                    util.notify('Akun ini bukan super admin').error();
+                    return;
+                }
 
-            email.value = '';
-            password.value = '';
-            bs.modal('consoleLogin').hide();
-            start();
-        }).catch((err) => {
-            util.notify(err.message ?? 'Gagal masuk').error();
-        }).finally(() => btn.restore());
+                email.value = '';
+                password.value = '';
+                bs.modal('consoleLogin').hide();
+                start();
+            })
+            .catch(() => {
+                // pesan error sudah ditampilkan oleh request.js
+            })
+            .finally(() => btn.restore());
     };
 
     /**
@@ -152,7 +158,7 @@ export const consoleApp = (() => {
      */
     const init = () => {
         theme.init();
-        session.init();
+        session.init('admin');
 
         window.addEventListener('load', () => pool.init(pageLoaded, []));
 

@@ -36,19 +36,23 @@ userRouter.patch('/user', requireAuth, validate(updateUserSchema), async (req, r
     const invitation = await invitationService.ensureForUser(req.user);
     const updatedInvitation = await invitationService.updateSettings(invitation, body);
 
+    // `status` diletakkan di dalam `data` karena frontend lama membaca
+    // hasilnya lewat dto.statusResponse(res.data).
     res.json({
-        status: true,
-        data: invitationService.serializeUserProfile(req.user, updatedInvitation),
+        data: {
+            status: true,
+            ...invitationService.serializeUserProfile(req.user, updatedInvitation),
+        },
     });
 });
 
 /**
  * PUT /api/key — regenerasi access key undangan.
- * Kontrak legacy membalas { status }.
+ * Kontrak legacy: dto.statusResponse membaca res.data.status.
  */
 userRouter.put('/key', requireAuth, async (req, res) => {
     const invitation = await invitationService.ensureForUser(req.user);
     const updated = await invitationService.regenerateAccessKey(invitation);
 
-    res.json({ status: true, data: { access_key: updated.accessKey } });
+    res.json({ data: { status: true, access_key: updated.accessKey } });
 });

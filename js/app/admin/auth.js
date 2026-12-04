@@ -45,6 +45,20 @@ export const auth = (() => {
     };
 
     /**
+     * Jalankan aksi yang mungkin melempar error SECARA SINKRON.
+     *
+     * `util.disableButton()` mengganti isi tombol dengan spinner. Bila aksi
+     * melempar sinkron (mis. URL dasar tidak valid), rantai promise tidak
+     * pernah terbentuk sehingga `.finally` tidak jalan dan tombol tertahan
+     * di "Loading" selamanya. Membungkus dengan Promise.resolve() memastikan
+     * pemulihan tombol selalu terjadi.
+     *
+     * @param {() => any} action
+     * @returns {Promise<any>}
+     */
+    const runSafely = (action) => Promise.resolve().then(action);
+
+    /**
      * @param {HTMLButtonElement} button
      * @returns {void}
      */
@@ -57,19 +71,24 @@ export const auth = (() => {
         formEmail.disabled = true;
         formPassword.disabled = true;
 
-        session.login(dto.postSessionRequest(formEmail.value, formPassword.value)).then((res) => {
-            if (res) {
+        runSafely(() => session.login(dto.postSessionRequest(formEmail.value, formPassword.value)))
+            .then((ok) => {
+                if (!ok) {
+                    return;
+                }
+
                 formEmail.value = null;
                 formPassword.value = null;
                 bs.modal('mainModal').hide();
-            }
-        }).catch(() => {
-            // pesan error sudah ditampilkan oleh request.js
-        }).finally(() => {
-            btn.restore();
-            formEmail.disabled = false;
-            formPassword.disabled = false;
-        });
+            })
+            .catch(() => {
+                // pesan error sudah ditampilkan oleh request.js
+            })
+            .finally(() => {
+                btn.restore();
+                formEmail.disabled = false;
+                formPassword.disabled = false;
+            });
     };
 
     /**
@@ -104,19 +123,22 @@ export const auth = (() => {
 
         const btn = util.disableButton(button);
 
-        session.register({ name, email, password }).then((res) => {
-            util.notify(res.message ?? 'Akun berhasil dibuat').success();
+        runSafely(() => session.register({ name, email, password }))
+            .then((res) => {
+                util.notify(res.message ?? 'Akun berhasil dibuat').success();
 
-            fill('loginEmail', email);
-            fill('registerName', '');
-            fill('registerEmail', '');
-            fill('registerPassword', '');
-            fill('registerPasswordConfirm', '');
+                fill('loginEmail', email);
+                fill('registerName', '');
+                fill('registerEmail', '');
+                fill('registerPassword', '');
+                fill('registerPasswordConfirm', '');
 
-            switchPane('login');
-        }).catch(() => {
-            // ditangani request.js
-        }).finally(() => btn.restore());
+                switchPane('login');
+            })
+            .catch(() => {
+                // pesan error sudah ditampilkan oleh request.js
+            })
+            .finally(() => btn.restore());
     };
 
     /**
@@ -133,13 +155,16 @@ export const auth = (() => {
 
         const btn = util.disableButton(button);
 
-        session.forgotPassword({ email }).then((res) => {
-            util.notify(res.message ?? 'Tautan reset telah dikirim').info();
-            fill('forgotEmail', '');
-            switchPane('login');
-        }).catch(() => {
-            // ditangani request.js
-        }).finally(() => btn.restore());
+        runSafely(() => session.forgotPassword({ email }))
+            .then((res) => {
+                util.notify(res.message ?? 'Tautan reset telah dikirim').info();
+                fill('forgotEmail', '');
+                switchPane('login');
+            })
+            .catch(() => {
+                // pesan error sudah ditampilkan oleh request.js
+            })
+            .finally(() => btn.restore());
     };
 
     /**
@@ -163,17 +188,20 @@ export const auth = (() => {
 
         const btn = util.disableButton(button);
 
-        session.resetPassword({ token, password }).then((res) => {
-            util.notify(res.message ?? 'Password berhasil diperbarui').success();
+        runSafely(() => session.resetPassword({ token, password }))
+            .then((res) => {
+                util.notify(res.message ?? 'Password berhasil diperbarui').success();
 
-            fill('resetToken', '');
-            fill('resetPassword', '');
-            fill('resetPasswordConfirm', '');
+                fill('resetToken', '');
+                fill('resetPassword', '');
+                fill('resetPasswordConfirm', '');
 
-            switchPane('login');
-        }).catch(() => {
-            // ditangani request.js
-        }).finally(() => btn.restore());
+                switchPane('login');
+            })
+            .catch(() => {
+                // pesan error sudah ditampilkan oleh request.js
+            })
+            .finally(() => btn.restore());
     };
 
     /**
@@ -195,8 +223,8 @@ export const auth = (() => {
             try {
                 await session.verifyEmail(verifyToken);
                 util.notify('Email berhasil diverifikasi. Silakan masuk.').success();
-            } catch {
-                // ditangani request.js
+            } catch (err) {
+                util.notify(err?.message ?? 'Verifikasi gagal').error();
             }
 
             switchPane('login');

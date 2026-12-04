@@ -59,6 +59,7 @@ guestRouter.put('/comment/:own', guestLimiter, resolveGuestInvitation, validate(
         gifId: body.gif_id ?? null,
     });
 
+    // dto.statusResponse membaca res.data.status
     res.json({ data: result });
 });
 

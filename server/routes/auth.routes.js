@@ -104,12 +104,13 @@ authRouter.post('/auth/reset', authLimiter, validate(resetSchema), async (req, r
  * ------------------------------------------------------------------ */
 
 /**
- * POST /api/session  →  { token }
- * Kontrak ini dipakai js/common/session.js (login dashboard).
+ * POST /api/session  →  { data: { token } }
+ * Kontrak ini dipakai js/common/session.js yang membaca res.data.token
+ * lewat dto.tokenResponse.
  */
 authRouter.post('/session', authLimiter, validate(loginSchema), async (req, res) => {
     const { token } = await authService.login(validated(req));
-    res.json({ token });
+    res.json({ data: { token } });
 });
 
 /**
