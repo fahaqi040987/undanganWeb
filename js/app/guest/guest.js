@@ -410,13 +410,18 @@ export const guest = (() => {
         themeSkin.applyFromQuery();
 
         theme.init();
-        session.init();
+
+        // Mode 'guest' memakai kunci token sendiri (guest_token) sehingga
+        // access key undangan TIDAK menimpa JWT penyewa di localStorage.
+        // Ini krusial saat undangan dibuka di iframe pratinjau dari dashboard:
+        // jika token tertimpa, penyewa langsung ter-logout.
+        session.init('guest');
 
         if (session.isAdmin()) {
-            storage('user').clear();
+            // Penyewa membuka undangannya sendiri: bersihkan cache guest saja.
+            // JANGAN menyentuh storage('session') / storage('user') milik dashboard.
             storage('owns').clear();
             storage('likes').clear();
-            storage('session').clear();
             storage('comment').clear();
         }
 

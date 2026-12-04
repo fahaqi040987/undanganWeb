@@ -195,6 +195,7 @@ export const admin = (() => {
         request(HTTP_GET, '/api/download')
             .token(session.getToken())
             .withDownload('download', 'csv')
+            .withTimeout(0)
             .send()
             .finally(() => btn.restore());
     };
@@ -344,7 +345,7 @@ export const admin = (() => {
     const init = () => {
         auth.init();
         theme.init();
-        session.init();
+        session.init('admin');
 
         if (!session.isAdmin()) {
             storage('owns').clear();
