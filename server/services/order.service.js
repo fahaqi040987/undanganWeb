@@ -1,10 +1,11 @@
 import { and, desc, eq } from 'drizzle-orm';
 import { db } from '../db/client.js';
-import { orders, auditLogs } from '../db/schema.js';
+import { orders } from '../db/schema.js';
 import { AppError } from '../lib/error.js';
 import { newId } from '../lib/ids.js';
 import * as planService from './plan.service.js';
 import * as subscriptionService from './subscription.service.js';
+import { writeAudit as auditWrite } from './audit.service.js';
 
 const PAYMENT_DUE_HOURS = 24;
 
@@ -141,20 +142,11 @@ export const attachProof = async (order, proofFile, note = null) => {
 };
 
 /**
+ * Catat aksi verifikasi order.
  * @param {{ actorId: string|null, action: string, targetId: string|null, meta?: object, ip?: string|null }} input
  * @returns {Promise<void>}
  */
-export const writeAudit = async ({ actorId, action, targetId, meta = null, ip = null }) => {
-    await db.insert(auditLogs).values({
-        id: newId('aud'),
-        actorId,
-        action,
-        targetType: 'order',
-        targetId,
-        meta,
-        ip,
-    });
-};
+export const writeAudit = (input) => auditWrite({ ...input, targetType: 'order' });
 
 /**
  * Verifikasi order oleh admin.

@@ -105,6 +105,11 @@
                                 <button class="btn btn-sm btn-outline-secondary rounded-4" data-order-filter="paid" onclick="undangan.console.orders.setFilter('paid')">Lunas</button>
                                 <button class="btn btn-sm btn-outline-secondary rounded-4" data-order-filter="rejected" onclick="undangan.console.orders.setFilter('rejected')">Ditolak</button>
                             </div>
+                            <p class="text-secondary mb-2" style="font-size: 0.78rem;">
+                                <i class="fa-solid fa-circle-info me-1"></i>
+                                Order berstatus <strong>Menunggu bayar</strong> tetap dapat disetujui bila pembayaran sudah Anda pastikan secara manual
+                                (mis. bukti transfer gagal diunggah). Gunakan tombol <strong>Verifikasi</strong> atau <strong>Tandai Lunas</strong>.
+                            </p>
                             <div id="orders-list"><p class="text-secondary mb-0">Memuat...</p></div>
                         </div>
                     </section>
@@ -224,6 +229,25 @@
                 <div class="modal-footer">
                     <button type="button" class="btn btn-sm btn-danger rounded-4" onclick="undangan.console.orders.reject(this)">Tolak</button>
                     <button type="button" class="btn btn-sm btn-success rounded-4" onclick="undangan.console.orders.approve(this)">Setujui</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal aktivasi / perpanjangan langganan manual -->
+    <div class="modal fade" id="modal-grant" tabindex="-1" aria-hidden="true" aria-label="modal aktivasi langganan">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content rounded-4">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="grant-title" style="font-size: 1rem;"><i class="fa-solid fa-crown me-2"></i>Aktifkan Langganan</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                </div>
+                <div class="modal-body" id="grant-body"></div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-sm btn-secondary rounded-4" data-bs-dismiss="modal">Batal</button>
+                    <button type="button" class="btn btn-sm btn-primary rounded-4" onclick="undangan.console.tenants.grant(this)" data-offline-disabled="false">
+                        <i class="fa-solid fa-check me-1"></i>Simpan
+                    </button>
                 </div>
             </div>
         </div>

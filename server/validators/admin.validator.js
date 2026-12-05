@@ -49,3 +49,16 @@ export const createAccountSchema = z.object({
 });
 
 export const updateAccountSchema = createAccountSchema.partial();
+
+/**
+ * Aktivasi / perpanjangan langganan manual oleh admin.
+ * Salah satu dari `plan_id` atau `duration_days` wajib diisi.
+ */
+export const grantSubscriptionSchema = z.object({
+    plan_id: z.string().trim().max(64).nullable().optional(),
+    duration_days: z.coerce.number().int().min(1, { message: 'Durasi minimal 1 hari.' }).max(3650, { message: 'Durasi maksimal 3650 hari.' }).nullable().optional(),
+    note: z.string().trim().max(300).nullable().optional(),
+}).refine(
+    (body) => Boolean(body.plan_id) || Boolean(body.duration_days),
+    { message: 'Pilih paket atau isi durasi manual.' },
+);

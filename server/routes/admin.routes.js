@@ -5,6 +5,7 @@ import {
     createThemeSchema, updateThemeSchema,
     createPlanSchema, updatePlanSchema,
     createAccountSchema, updateAccountSchema,
+    grantSubscriptionSchema,
 } from '../validators/admin.validator.js';
 import * as adminService from '../services/admin.service.js';
 import * as themeService from '../services/theme.service.js';
@@ -39,6 +40,49 @@ adminRouter.get('/admin/tenants', async (req, res) => {
 
 adminRouter.post('/admin/tenants/:id/toggle', async (req, res) => {
     res.json({ status: true, data: await adminService.toggleTenantActive(String(req.params.id)) });
+});
+
+/**
+ * POST /api/admin/tenants/:id/subscription
+ * Aktivasi / perpanjangan langganan MANUAL tanpa order.
+ * Dipakai saat pembayaran sudah dipastikan admin namun penyewa terkendala
+ * (bukti gagal diunggah, order tidak pernah dibuat, dan sejenisnya).
+ */
+adminRouter.post('/admin/tenants/:id/subscription', validate(grantSubscriptionSchema), async (req, res) => {
+    const body = validated(req);
+
+    const data = await adminService.grantSubscription({
+        userId: String(req.params.id),
+        planId: body.plan_id ?? null,
+        durationDays: body.duration_days ?? null,
+        note: body.note ?? null,
+        actor: req.user,
+        ip: req.ip ?? null,
+    });
+
+    res.status(201).json({
+        status: true,
+        data,
+        message: `Langganan aktif sampai ${new Date(data.ends_at).toLocaleDateString('id-ID')}.`,
+    });
+});
+
+/**
+ * POST /api/admin/tenants/:id/verify-email
+ * Verifikasi email manual bila tautan verifikasi tidak sampai ke penyewa.
+ */
+adminRouter.post('/admin/tenants/:id/verify-email', async (req, res) => {
+    const data = await adminService.verifyEmail({
+        userId: String(req.params.id),
+        actor: req.user,
+        ip: req.ip ?? null,
+    });
+
+    res.json({
+        status: true,
+        data,
+        message: data.already ? 'Email sudah terverifikasi.' : 'Email berhasil diverifikasi manual.',
+    });
 });
 
 /* ------------------------------------------------------------------ *

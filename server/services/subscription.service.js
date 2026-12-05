@@ -1,6 +1,7 @@
 import { and, desc, eq, gt, lt, ne } from 'drizzle-orm';
 import { db } from '../db/client.js';
 import { subscriptions, invitations, plans } from '../db/schema.js';
+import { newId } from '../lib/ids.js';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -92,7 +93,9 @@ export const activate = async ({ userId, invitationId, planId, orderId, duration
     const endsAt = new Date(startFrom.getTime() + (durationDays * DAY_MS));
 
     const [created] = await db.insert(subscriptions).values({
-        id: `sub_${orderId}`,
+        // Deterministik bila berasal dari order (mencegah baris ganda saat
+        // approve dobel), acak bila aktivasi manual oleh admin.
+        id: orderId ? `sub_${orderId}` : newId('sub'),
         userId,
         invitationId,
         planId,
@@ -103,15 +106,18 @@ export const activate = async ({ userId, invitationId, planId, orderId, duration
     }).returning();
 
     // Terbitkan undangan; published_at hanya diisi pada penerbitan pertama.
-    const invRows = await db.select({ publishedAt: invitations.publishedAt })
+    // Undangan yang sedang ditangguhkan (suspended) TIDAK dibuka otomatis.
+    const invRows = await db.select({ publishedAt: invitations.publishedAt, status: invitations.status })
         .from(invitations)
         .where(eq(invitations.id, invitationId))
         .limit(1);
 
-    await db.update(invitations).set({
-        status: 'published',
-        publishedAt: invRows[0]?.publishedAt ?? now,
-    }).where(eq(invitations.id, invitationId));
+    if (invRows[0]?.status !== 'suspended') {
+        await db.update(invitations).set({
+            status: 'published',
+            publishedAt: invRows[0]?.publishedAt ?? now,
+        }).where(eq(invitations.id, invitationId));
+    }
 
     return created;
 };

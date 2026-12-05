@@ -149,6 +149,26 @@ mengalami kompresi lossy berulang.
 
 > `uploads/` wajib berada di volume persisten saat produksi dan ikut di-backup.
 
+## 🛠️ Verifikasi Manual oleh Admin
+
+Untuk kendala di sisi penyewa (bukti transfer gagal diunggah, tautan verifikasi
+email tidak sampai, order tidak pernah dibuat), super admin dapat bertindak
+langsung dari `console.html` → **Penyewa**:
+
+| Tombol | Fungsi |
+|---|---|
+**Aktifkan / Perpanjangan** | Memberi atau menambah masa aktif tanpa order. Pilih paket **atau** isi durasi manual (1–3650 hari), lengkap dengan pratinjau tanggal berakhir |
+**Verifikasi Email** | Menandai email penyewa terverifikasi (muncul hanya jika belum verifikasi) |
+
+- Perpanjangan selalu **aditif** — `ends_at = max(sekarang, ends_at lama) + durasi`.
+- Undangan berstatus `suspended` **tidak** dibuka otomatis oleh aktivasi.
+- Setiap aksi tercatat di `audit_logs` (`subscription.grant`, `user.verify_email`)
+  beserta aktor, durasi, alasan, dan IP.
+
+Di tab **Pesanan**, order berstatus *Menunggu bayar* juga bisa diselesaikan bila
+pembayaran sudah dipastikan manual: gunakan **Verifikasi** atau tombol
+**Tandai Lunas** (tercatat sebagai diverifikasi manual tanpa bukti).
+
 ## 🔁 Alur Bisnis
 
 ```text

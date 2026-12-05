@@ -5,6 +5,10 @@ import {
 } from '../db/schema.js';
 import { AppError } from '../lib/error.js';
 import { newId } from '../lib/ids.js';
+import * as planService from './plan.service.js';
+import * as invitationService from './invitation.service.js';
+import * as subscriptionService from './subscription.service.js';
+import { writeAudit } from './audit.service.js';
 
 /* ------------------------------------------------------------------ *
  * Tenants
@@ -23,46 +27,186 @@ export const listTenants = async () => {
         emailVerifiedAt: users.emailVerifiedAt,
         createdAt: users.createdAt,
         lastLoginAt: users.lastLoginAt,
+        invitationId: invitations.id,
         slug: invitations.slug,
         invitationStatus: invitations.status,
+        subscriptionStatus: subscriptions.status,
         endsAt: subscriptions.endsAt,
+        planName: plans.name,
     })
         .from(users)
         .leftJoin(invitations, eq(invitations.userId, users.id))
         .leftJoin(subscriptions, eq(subscriptions.invitationId, invitations.id))
+        .leftJoin(plans, eq(plans.id, subscriptions.planId))
         .orderBy(desc(users.createdAt))
         .limit(500);
 
     // Dedup: satu user bisa punya beberapa baris karena join langganan.
+    // Baris dengan ends_at terjauh dianggap langganan yang berlaku.
     const seen = new Map();
 
     rows.forEach((row) => {
-        if (seen.has(row.id)) {
-            const prev = seen.get(row.id);
-
-            if (row.endsAt && (!prev.endsAt || new Date(row.endsAt) > new Date(prev.endsAt))) {
-                prev.endsAt = row.endsAt;
-            }
-
+        if (!seen.has(row.id)) {
+            seen.set(row.id, row);
             return;
         }
 
-        seen.set(row.id, row);
+        const prev = seen.get(row.id);
+
+        if (row.endsAt && (!prev.endsAt || new Date(row.endsAt) > new Date(prev.endsAt))) {
+            prev.endsAt = row.endsAt;
+            prev.subscriptionStatus = row.subscriptionStatus;
+            prev.planName = row.planName;
+        }
     });
 
-    return Array.from(seen.values()).map((row) => ({
-        id: row.id,
-        email: row.email,
-        name: row.name,
-        role: row.role,
-        is_active: Boolean(row.isActive),
-        is_verified: Boolean(row.emailVerifiedAt),
-        slug: row.slug,
-        invitation_status: row.invitationStatus,
-        ends_at: row.endsAt ? new Date(row.endsAt).toISOString() : null,
-        created_at: new Date(row.createdAt).toISOString(),
-        last_login_at: row.lastLoginAt ? new Date(row.lastLoginAt).toISOString() : null,
-    }));
+    const now = Date.now();
+
+    return Array.from(seen.values()).map((row) => {
+        const endsAt = row.endsAt ? new Date(row.endsAt) : null;
+        const isActive = Boolean(endsAt && endsAt.getTime() > now && row.subscriptionStatus === 'active');
+
+        return {
+            id: row.id,
+            email: row.email,
+            name: row.name,
+            role: row.role,
+            is_active: Boolean(row.isActive),
+            is_verified: Boolean(row.emailVerifiedAt),
+            invitation_id: row.invitationId,
+            slug: row.slug,
+            invitation_status: row.invitationStatus,
+            subscription_status: isActive ? 'active' : (row.subscriptionStatus ?? 'none'),
+            plan_name: row.planName,
+            ends_at: endsAt ? endsAt.toISOString() : null,
+            days_remaining: isActive ? Math.max(0, Math.ceil((endsAt.getTime() - now) / (24 * 60 * 60 * 1000))) : 0,
+            created_at: new Date(row.createdAt).toISOString(),
+            last_login_at: row.lastLoginAt ? new Date(row.lastLoginAt).toISOString() : null,
+        };
+    });
+};
+
+/**
+ * @param {string} userId
+ * @returns {Promise<any>}
+ */
+export const findUserById = async (userId) => {
+    const rows = await db.select().from(users).where(eq(users.id, userId)).limit(1);
+
+    if (!rows[0]) {
+        throw AppError.notFound('Pengguna tidak ditemukan.');
+    }
+
+    return rows[0];
+};
+
+/**
+ * Aktifkan / perpanjang langganan secara MANUAL (tanpa order).
+ *
+ * Dipakai saat pembayaran sudah dipastikan admin namun penyewa terkendala
+ * (mis. bukti transfer gagal diunggah atau order tidak pernah dibuat).
+ * Perpanjangan selalu ADITIF: dihitung dari ends_at terakhir yang berlaku.
+ *
+ * @param {{ userId: string, planId?: string|null, durationDays?: number|null,
+ *           note?: string|null, actor: any, ip?: string|null }} input
+ * @returns {Promise<object>}
+ */
+export const grantSubscription = async ({ userId, planId = null, durationDays = null, note = null, actor, ip = null }) => {
+    const user = await findUserById(userId);
+
+    if (user.role !== 'tenant') {
+        throw AppError.forbidden('Hanya akun penyewa yang dapat diaktifkan.');
+    }
+
+    let days = durationDays ? Number(durationDays) : null;
+    let plan = null;
+
+    if (planId) {
+        plan = await planService.findById(planId);
+
+        if (!plan) {
+            throw AppError.unprocessable('Paket tidak ditemukan.', { plan_id: 'Paket tidak ditemukan.' });
+        }
+
+        days = plan.durationDays;
+    }
+
+    if (!days || !Number.isFinite(days) || days < 1) {
+        throw AppError.unprocessable('Durasi langganan tidak valid.');
+    }
+
+    const invitation = await invitationService.ensureForUser(user);
+
+    const subscription = await subscriptionService.activate({
+        userId: user.id,
+        invitationId: invitation.id,
+        planId: plan?.id ?? null,
+        orderId: null,
+        durationDays: days,
+    });
+
+    await writeAudit({
+        actorId: actor.id,
+        action: 'subscription.grant',
+        targetType: 'subscription',
+        targetId: subscription.id,
+        meta: {
+            user_id: user.id,
+            invitation_id: invitation.id,
+            plan_id: plan?.id ?? null,
+            duration_days: days,
+            ends_at: new Date(subscription.endsAt).toISOString(),
+            note,
+        },
+        ip,
+    });
+
+    const fresh = await db.select({ publishedAt: invitations.publishedAt, status: invitations.status })
+        .from(invitations)
+        .where(eq(invitations.id, invitation.id))
+        .limit(1);
+
+    return {
+        id: subscription.id,
+        invitation_id: invitation.id,
+        slug: invitation.slug,
+        plan_name: plan?.name ?? null,
+        duration_days: days,
+        starts_at: new Date(subscription.startsAt).toISOString(),
+        ends_at: new Date(subscription.endsAt).toISOString(),
+        days_remaining: Math.max(0, Math.ceil((new Date(subscription.endsAt).getTime() - Date.now()) / (24 * 60 * 60 * 1000))),
+        invitation_status: fresh[0]?.status ?? invitation.status,
+    };
+};
+
+/**
+ * Verifikasi email penyewa secara manual (tautan email tidak sampai / gagal).
+ * @param {{ userId: string, actor: any, ip?: string|null }} input
+ * @returns {Promise<{ status: boolean, already: boolean }>}
+ */
+export const verifyEmail = async ({ userId, actor, ip = null }) => {
+    const user = await findUserById(userId);
+
+    if (user.emailVerifiedAt) {
+        return { status: true, already: true };
+    }
+
+    await db.update(users).set({
+        emailVerifiedAt: new Date(),
+        verificationToken: null,
+        verificationExpiresAt: null,
+    }).where(eq(users.id, user.id));
+
+    await writeAudit({
+        actorId: actor.id,
+        action: 'user.verify_email',
+        targetType: 'user',
+        targetId: user.id,
+        meta: { email: user.email },
+        ip,
+    });
+
+    return { status: true, already: false };
 };
 
 /**

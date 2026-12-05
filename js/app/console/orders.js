@@ -57,7 +57,10 @@ export const orders = (() => {
                 ${order.tenant_note ? `<p class="mb-1 text-secondary" style="font-size: 0.8rem;">Catatan penyewa: ${esc(order.tenant_note)}</p>` : ''}
                 <div class="d-flex gap-2 flex-wrap">
                     ${order.has_proof ? `<a class="btn btn-sm btn-outline-secondary rounded-4 py-0 px-2" style="font-size: 0.75rem;" href="/api/orders/${encodeURIComponent(order.id)}/proof" target="_blank" rel="noopener">Lihat bukti</a>` : ''}
-                    ${order.status !== 'paid' ? `<button class="btn btn-sm btn-success rounded-4 py-0 px-2" style="font-size: 0.75rem;" onclick="undangan.console.orders.openVerify('${esc(order.id)}')">Verifikasi</button>` : ''}
+                    ${order.status === 'pending' && !order.has_proof
+                        ? `<button class="btn btn-sm btn-success rounded-4 py-0 px-2" style="font-size: 0.75rem;" onclick="undangan.console.orders.markPaid(this, '${esc(order.id)}')"><i class="fa-solid fa-money-bill-wave me-1"></i>Tandai Lunas</button>`
+                        : ''}
+                    ${order.status !== 'paid' ? `<button class="btn btn-sm btn-outline-success rounded-4 py-0 px-2" style="font-size: 0.75rem;" onclick="undangan.console.orders.openVerify('${esc(order.id)}')">Verifikasi</button>` : ''}
                 </div>
             </div>`).join(''));
     };
@@ -127,6 +130,41 @@ export const orders = (() => {
     };
 
     /**
+     * Tandai lunas tanpa bukti transfer (pembayaran dipastikan manual).
+     * Memakai endpoint verifikasi yang sama, hanya dengan catatan eksplisit.
+     * @param {HTMLButtonElement} button
+     * @param {string} orderId
+     * @returns {void}
+     */
+    const markPaid = (button, orderId) => {
+        const order = cache.find((o) => o.id === orderId);
+
+        if (!order) {
+            return;
+        }
+
+        if (!util.ask(`Tandai ${order.code} sebagai LUNAS tanpa bukti transfer? Langganan penyewa akan diaktifkan.`)) {
+            return;
+        }
+
+        const btn = util.disableButton(button);
+
+        request(HTTP_POST, `/api/admin/orders/${encodeURIComponent(orderId)}/verify`)
+            .token(session.getToken())
+            .body({ action: 'approve', note: 'Diverifikasi manual tanpa bukti transfer' })
+            .send()
+            .then(() => {
+                util.notify('Order ditandai lunas & langganan diaktifkan').success();
+                load();
+                document.dispatchEvent(new Event('undangan.console.refresh-stats'));
+            })
+            .catch(() => {
+                // ditangani request.js
+            })
+            .finally(() => btn.restore());
+    };
+
+    /**
      * @param {string} status
      * @returns {void}
      */
@@ -158,5 +196,6 @@ export const orders = (() => {
         approve: (btn) => submit(btn, 'approve'),
         reject: (btn) => submit(btn, 'reject'),
         setFilter,
+        markPaid,
     };
 })();
