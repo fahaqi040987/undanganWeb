@@ -106,6 +106,36 @@ export const comment = (() => {
     };
 
     /**
+     * Hanya IP publik yang bisa dicari lokasinya. IP loopback/privat tidak
+     * perlu dikirim ke layanan pihak ketiga — selain sia-sia, juga gagal
+     * (mis. https://apip.cc/api-json/::1 -> ERR_NAME_NOT_RESOLVED).
+     * @param {string} ip
+     * @returns {boolean}
+     */
+    const isPublicIp = (ip) => {
+        const value = String(ip).replace(/^::ffff:/i, '');
+
+        if (['::1', '::', '127.0.0.1', 'localhost', '0.0.0.0'].includes(value)) {
+            return false;
+        }
+
+        if (/^10\./.test(value) || /^192\.168\./.test(value) || /^169\.254\./.test(value)) {
+            return false;
+        }
+
+        if (/^172\.(1[6-9]|2\d|3[01])\./.test(value)) {
+            return false;
+        }
+
+        // IPv6 link-local & unique-local
+        if (/^(fe80|fc|fd)/i.test(value)) {
+            return false;
+        }
+
+        return true;
+    };
+
+    /**
      * @param {ReturnType<typeof dto.getCommentResponse>} c
      * @returns {Promise<void>}
      */
@@ -114,7 +144,7 @@ export const comment = (() => {
             await Promise.all(c.comments.map((v) => fetchTracker(v)));
         }
 
-        if (!c.ip || !c.user_agent || c.is_admin) {
+        if (!c.ip || !c.user_agent || c.is_admin || !isPublicIp(c.ip)) {
             return;
         }
 
@@ -124,6 +154,11 @@ export const comment = (() => {
          */
         const setResult = (result) => {
             const commentIp = document.getElementById(`ip-${util.escapeHtml(c.uuid)}`);
+
+            if (!commentIp) {
+                return;
+            }
+
             util.safeInnerHTML(commentIp, `<i class="fa-solid fa-location-dot me-1"></i>${util.escapeHtml(c.ip)} <strong>${util.escapeHtml(result)}</strong>`);
         };
 

@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="id" data-bs-theme="auto">
+
+<head>
+    <!-- Common -->
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Panel admin HapWed">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Panel Admin — HapWed</title>
+
+    <!-- Appearance -->
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#f8f9fa">
+    <meta name="color-scheme" content="dark light">
+    <link rel="icon" type="image/png" href="/assets/images/favicon.png">
+
+    <!-- Preconnect CDN -->
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin="anonymous">
+    <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin="anonymous">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous">
+
+    <!-- Font -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Josefin+Sans&display=swap">
+
+    <!-- Dependencies CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" integrity="sha256-2FMn2Zx6PuH5tdBQDRNwrOo60ts5wWPC9R8jK67b3t4=" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.1.0/css/all.min.css" integrity="sha256-4rTIfo5GQTi/7UJqoyUJQKzxW8VN/YBH31+Cy+vTZj4=" crossorigin="anonymous">
+    <link rel="stylesheet" href="/css/admin.css">
+
+    <!-- Dependencies JS -->
+    <script defer src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha256-5P1JGBOIxI7FBAvT/mb1fCnI5n/NhQKzNUuW7Hq0fMc=" crossorigin="anonymous"></script>
+    <script src="/dist/console.js"></script>
+</head>
+
+<body>
+
+    <!-- Nav bottom (mobile) -->
+    <nav class="navbar navbar-expand fixed-bottom rounded-top-4 border-top d-md-none p-0">
+        <ul class="navbar-nav nav-justified w-100 align-items-center">
+            <li class="nav-item"><button class="nav-link active" data-bs-toggle="pill" data-bs-target="#pane-stats" type="button"><i class="fa-solid fa-chart-simple"></i><span class="d-block" style="font-size: 0.62rem;">Statistik</span></button></li>
+            <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#pane-orders" type="button"><i class="fa-solid fa-receipt"></i><span class="d-block" style="font-size: 0.62rem;">Pesanan</span></button></li>
+            <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#pane-plans" type="button"><i class="fa-solid fa-tags"></i><span class="d-block" style="font-size: 0.62rem;">Paket</span></button></li>
+            <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#pane-themes" type="button"><i class="fa-solid fa-palette"></i><span class="d-block" style="font-size: 0.62rem;">Tema</span></button></li>
+            <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#pane-more" type="button"><i class="fa-solid fa-ellipsis"></i><span class="d-block" style="font-size: 0.62rem;">Lainnya</span></button></li>
+        </ul>
+    </nav>
+
+    <main class="container mt-4 mb-5">
+
+        <!-- Header -->
+        <div class="d-flex justify-content-between align-items-center mt-4 mb-5 pt-1">
+            <h4 class="m-0 p-0 fw-bold">Panel Admin HapWed<i class="fa-solid fa-shield-halved text-primary ms-2"></i></h4>
+            <button class="btn btn-sm btn-outline-secondary rounded-4" onclick="undangan.console.logout()">
+                <i class="fa-solid fa-right-from-bracket"></i><span class="d-none d-sm-inline ms-2">Keluar</span>
+            </button>
+        </div>
+
+        <div class="row m-0 p-0">
+            <!-- Menu (desktop) -->
+            <div class="col-md-3 d-none d-md-block m-0 p-0">
+                <ul class="nav flex-column nav-pills pe-4" role="tablist">
+                    <li class="nav-item pe-2"><button class="btn-theme-auto nav-link w-100 text-start fw-semibold mb-1 rounded-4 shadow-sm active" data-bs-toggle="pill" data-bs-target="#pane-stats" type="button"><i class="fa-solid fa-chart-simple ms-3 me-2"></i>Statistik</button></li>
+                    <li class="nav-item pe-2"><button class="btn-theme-auto nav-link w-100 text-start fw-semibold my-1 rounded-4 shadow-sm" data-bs-toggle="pill" data-bs-target="#pane-orders" type="button"><i class="fa-solid fa-receipt ms-3 me-2"></i>Pesanan</button></li>
+                    <li class="nav-item pe-2"><button class="btn-theme-auto nav-link w-100 text-start fw-semibold my-1 rounded-4 shadow-sm" data-bs-toggle="pill" data-bs-target="#pane-plans" type="button"><i class="fa-solid fa-tags ms-3 me-2"></i>Paket &amp; Harga</button></li>
+                    <li class="nav-item pe-2"><button class="btn-theme-auto nav-link w-100 text-start fw-semibold my-1 rounded-4 shadow-sm" data-bs-toggle="pill" data-bs-target="#pane-themes" type="button"><i class="fa-solid fa-palette ms-3 me-2"></i>Tema</button></li>
+                    <li class="nav-item pe-2"><button class="btn-theme-auto nav-link w-100 text-start fw-semibold my-1 rounded-4 shadow-sm" data-bs-toggle="pill" data-bs-target="#pane-accounts" type="button"><i class="fa-solid fa-building-columns ms-3 me-2"></i>Pembayaran</button></li>
+                    <li class="nav-item pe-2"><button class="btn-theme-auto nav-link w-100 text-start fw-semibold my-1 rounded-4 shadow-sm" data-bs-toggle="pill" data-bs-target="#pane-tenants" type="button"><i class="fa-solid fa-users ms-3 me-2"></i>Penyewa</button></li>
+                    <li class="nav-item pe-2"><button class="btn-theme-auto nav-link w-100 text-start fw-semibold my-1 rounded-4 shadow-sm" data-bs-toggle="pill" data-bs-target="#pane-more" type="button"><i class="fa-solid fa-ellipsis ms-3 me-2"></i>Lainnya</button></li>
+                </ul>
+            </div>
+
+            <!-- Content -->
+            <div class="col-md-9 m-0 p-0">
+                <div class="tab-content">
+
+                    <!-- Statistik -->
+                    <section class="tab-pane fade show active" id="pane-stats" role="tabpanel" tabindex="0">
+                        <div class="rounded-4 p-2 mb-4 shadow" style="background-color: var(--bs-gray-200)">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <h5 class="fw-bold my-1 ms-0 p-0" style="color: var(--bs-gray-900); font-size: 1rem;"><i class="fa-solid fa-chart-simple mx-2"></i>Statistik</h5>
+                                <button class="btn btn-secondary rounded-3 btn-sm shadow-sm my-0 ms-0 me-2 pb-0" onclick="undangan.console.loadStats()" aria-label="Muat ulang"><i class="fa-solid fa-rotate"></i></button>
+                            </div>
+                        </div>
+                        <div class="row" id="stats-grid"></div>
+                        <div class="p-3 bg-theme-auto mb-4 rounded-4 shadow">
+                            <p class="fw-bold mb-2" style="font-size: 0.9rem;"><i class="fa-solid fa-clock-rotate-left me-2"></i>Pesanan Terbaru</p>
+                            <div id="stats-recent-orders"></div>
+                        </div>
+                    </section>
+
+                    <!-- Pesanan -->
+                    <section class="tab-pane fade" id="pane-orders" role="tabpanel" tabindex="0">
+                        <div class="rounded-4 p-2 mb-4 shadow" style="background-color: var(--bs-gray-200)">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <h5 class="fw-bold my-1 ms-0 p-0" style="color: var(--bs-gray-900); font-size: 1rem;"><i class="fa-solid fa-receipt mx-2"></i>Pesanan</h5>
+                                <button class="btn btn-secondary rounded-3 btn-sm shadow-sm my-0 ms-0 me-2 pb-0" onclick="undangan.console.orders.load()" aria-label="Muat ulang"><i class="fa-solid fa-rotate"></i></button>
+                            </div>
+                        </div>
+                        <div class="p-3 bg-theme-auto mb-3 rounded-4 shadow">
+                            <div class="d-flex gap-2 flex-wrap mb-2">
+                                <button class="btn btn-sm btn-outline-secondary rounded-4 active" data-order-filter="" onclick="undangan.console.orders.setFilter('')">Semua</button>
+                                <button class="btn btn-sm btn-outline-secondary rounded-4" data-order-filter="awaiting_verification" onclick="undangan.console.orders.setFilter('awaiting_verification')">Perlu verifikasi</button>
+                                <button class="btn btn-sm btn-outline-secondary rounded-4" data-order-filter="pending" onclick="undangan.console.orders.setFilter('pending')">Menunggu bayar</button>
+                                <button class="btn btn-sm btn-outline-secondary rounded-4" data-order-filter="paid" onclick="undangan.console.orders.setFilter('paid')">Lunas</button>
+                                <button class="btn btn-sm btn-outline-secondary rounded-4" data-order-filter="rejected" onclick="undangan.console.orders.setFilter('rejected')">Ditolak</button>
+                            </div>
+                            <p class="text-secondary mb-2" style="font-size: 0.78rem;">
+                                <i class="fa-solid fa-circle-info me-1"></i>
+                                Order berstatus <strong>Menunggu bayar</strong> tetap dapat disetujui bila pembayaran sudah Anda pastikan secara manual
+                                (mis. bukti transfer gagal diunggah). Gunakan tombol <strong>Verifikasi</strong> atau <strong>Tandai Lunas</strong>.
+                            </p>
+                            <div id="orders-list"><p class="text-secondary mb-0">Memuat...</p></div>
+                        </div>
+                    </section>
+
+                    <!-- Paket -->
+                    <section class="tab-pane fade" id="pane-plans" role="tabpanel" tabindex="0">
+                        <div class="rounded-4 p-2 mb-4 shadow" style="background-color: var(--bs-gray-200)">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <h5 class="fw-bold my-1 ms-0 p-0" style="color: var(--bs-gray-900); font-size: 1rem;"><i class="fa-solid fa-tags mx-2"></i>Paket &amp; Harga</h5>
+                                <button class="btn btn-primary rounded-3 btn-sm shadow-sm my-0 ms-0 me-2 pb-0" onclick="undangan.console.plans.openCreate()">
+                                    <i class="fa-solid fa-plus"></i><span class="d-none d-sm-inline ms-1">Baru</span>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="p-3 bg-theme-auto mb-3 rounded-4 shadow">
+                            <p class="text-secondary mb-2" style="font-size: 0.8rem;">Harga di sini yang tampil di dashboard penyewa. Nominal order selalu dihitung dari data ini di server.</p>
+                            <div id="plans-list"><p class="text-secondary mb-0">Memuat...</p></div>
+                        </div>
+                    </section>
+
+                    <!-- Tema -->
+                    <section class="tab-pane fade" id="pane-themes" role="tabpanel" tabindex="0">
+                        <div class="rounded-4 p-2 mb-4 shadow" style="background-color: var(--bs-gray-200)">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <h5 class="fw-bold my-1 ms-0 p-0" style="color: var(--bs-gray-900); font-size: 1rem;"><i class="fa-solid fa-palette mx-2"></i>Tema</h5>
+                                <button class="btn btn-primary rounded-3 btn-sm shadow-sm my-0 ms-0 me-2 pb-0" onclick="undangan.console.themes.openCreate()">
+                                    <i class="fa-solid fa-plus"></i><span class="d-none d-sm-inline ms-1">Baru</span>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="p-3 bg-theme-auto mb-3 rounded-4 shadow">
+                            <p class="text-secondary mb-2" style="font-size: 0.8rem;">Menambah tema baru juga memerlukan berkas CSS di <code>css/themes/&lt;slug&gt;.css</code>.</p>
+                            <div id="themes-list"><p class="text-secondary mb-0">Memuat...</p></div>
+                        </div>
+                    </section>
+
+                    <!-- Pembayaran -->
+                    <section class="tab-pane fade" id="pane-accounts" role="tabpanel" tabindex="0">
+                        <div class="rounded-4 p-2 mb-4 shadow" style="background-color: var(--bs-gray-200)">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <h5 class="fw-bold my-1 ms-0 p-0" style="color: var(--bs-gray-900); font-size: 1rem;"><i class="fa-solid fa-building-columns mx-2"></i>Akun Pembayaran</h5>
+                                <button class="btn btn-primary rounded-3 btn-sm shadow-sm my-0 ms-0 me-2 pb-0" onclick="undangan.console.accounts.openCreate()">
+                                    <i class="fa-solid fa-plus"></i><span class="d-none d-sm-inline ms-1">Baru</span>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="p-3 bg-theme-auto mb-3 rounded-4 shadow">
+                            <div id="accounts-list"><p class="text-secondary mb-0">Memuat...</p></div>
+                        </div>
+                    </section>
+
+                    <!-- Penyewa -->
+                    <section class="tab-pane fade" id="pane-tenants" role="tabpanel" tabindex="0">
+                        <div class="rounded-4 p-2 mb-4 shadow" style="background-color: var(--bs-gray-200)">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <h5 class="fw-bold my-1 ms-0 p-0" style="color: var(--bs-gray-900); font-size: 1rem;"><i class="fa-solid fa-users mx-2"></i>Penyewa</h5>
+                                <button class="btn btn-secondary rounded-3 btn-sm shadow-sm my-0 ms-0 me-2 pb-0" onclick="undangan.console.tenants.load()" aria-label="Muat ulang"><i class="fa-solid fa-rotate"></i></button>
+                            </div>
+                        </div>
+                        <div class="p-3 bg-theme-auto mb-3 rounded-4 shadow">
+                            <div id="tenants-list"><p class="text-secondary mb-0">Memuat...</p></div>
+                        </div>
+                    </section>
+
+                    <!-- Lainnya -->
+                    <section class="tab-pane fade" id="pane-more" role="tabpanel" tabindex="0">
+                        <div class="rounded-4 p-2 mb-4 shadow" style="background-color: var(--bs-gray-200)">
+                            <h5 class="fw-bold my-1 ms-0 p-0" style="color: var(--bs-gray-900); font-size: 1rem;"><i class="fa-solid fa-ellipsis mx-2"></i>Lainnya</h5>
+                        </div>
+                        <div class="p-3 bg-theme-auto mb-3 rounded-4 shadow">
+                            <p class="fw-bold mb-2" style="font-size: 0.9rem;"><i class="fa-solid fa-gear me-2"></i>Tindakan</p>
+                            <div class="d-grid gap-2">
+                                <button class="btn btn-sm btn-outline-secondary rounded-4" onclick="undangan.theme.change()"><i class="fa-solid fa-circle-half-stroke me-2"></i>Ganti mode terang/gelap</button>
+                                <a class="btn btn-sm btn-outline-secondary rounded-4" href="/dashboard.html" target="_blank" rel="noopener"><i class="fa-solid fa-arrow-up-right-from-square me-2"></i>Buka dashboard penyewa</a>
+                                <button class="btn btn-sm btn-danger rounded-4" onclick="undangan.console.logout()"><i class="fa-solid fa-right-from-bracket me-2"></i>Keluar</button>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modal login -->
+    <div class="modal fade" id="consoleLogin" data-bs-backdrop="static" data-bs-keyboard="false" aria-label="modal login admin" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content rounded-4">
+                <div class="modal-body">
+                    <h5 class="mb-3" style="font-size: 1rem;"><i class="fa-solid fa-shield-halved me-2"></i>Masuk Panel Admin</h5>
+                    <form>
+                        <div class="mb-3">
+                            <label for="consoleEmail" class="form-label my-1"><i class="fa-solid fa-envelope me-2"></i>Email</label>
+                            <input type="email" class="form-control shadow-sm rounded-4" id="consoleEmail" minlength="5" maxlength="254" placeholder="Email super admin" required autocomplete="email" data-offline-disabled="false">
+                        </div>
+                        <div class="mb-3">
+                            <label for="consolePassword" class="form-label my-1"><i class="fa-solid fa-lock me-2"></i>Password</label>
+                            <input type="password" class="form-control shadow-sm rounded-4" id="consolePassword" minlength="8" maxlength="72" placeholder="Password" required autocomplete="current-password" data-offline-disabled="false">
+                        </div>
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary shadow-sm rounded-4" onclick="undangan.console.login(this)" data-offline-disabled="false"><i class="fa-solid fa-right-to-bracket me-2"></i>Masuk</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal verifikasi order -->
+    <div class="modal fade" id="modal-verify" tabindex="-1" aria-hidden="true" aria-label="modal verifikasi">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content rounded-4">
+                <div class="modal-header">
+                    <h5 class="modal-title" style="font-size: 1rem;"><i class="fa-solid fa-circle-check me-2"></i>Verifikasi Pembayaran</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                </div>
+                <div class="modal-body" id="verify-body"></div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-sm btn-danger rounded-4" onclick="undangan.console.orders.reject(this)">Tolak</button>
+                    <button type="button" class="btn btn-sm btn-success rounded-4" onclick="undangan.console.orders.approve(this)">Setujui</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal aktivasi / perpanjangan langganan manual -->
+    <div class="modal fade" id="modal-grant" tabindex="-1" aria-hidden="true" aria-label="modal aktivasi langganan">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content rounded-4">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="grant-title" style="font-size: 1rem;"><i class="fa-solid fa-crown me-2"></i>Aktifkan Langganan</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                </div>
+                <div class="modal-body" id="grant-body"></div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-sm btn-secondary rounded-4" data-bs-dismiss="modal">Batal</button>
+                    <button type="button" class="btn btn-sm btn-primary rounded-4" onclick="undangan.console.tenants.grant(this)" data-offline-disabled="false">
+                        <i class="fa-solid fa-check me-1"></i>Simpan
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal form paket -->
+    <div class="modal fade" id="modal-plan-form" tabindex="-1" aria-hidden="true" aria-label="modal paket">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content rounded-4">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="plan-form-title" style="font-size: 1rem;">Paket</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                </div>
+                <div class="modal-body" id="plan-form-body"></div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-sm btn-secondary rounded-4" data-bs-dismiss="modal">Batal</button>
+                    <button type="button" class="btn btn-sm btn-primary rounded-4" onclick="undangan.console.plans.save(this)" data-offline-disabled="false">Simpan</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal form tema -->
+    <div class="modal fade" id="modal-theme-form" tabindex="-1" aria-hidden="true" aria-label="modal tema">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content rounded-4">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="theme-form-title" style="font-size: 1rem;">Tema</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                </div>
+                <div class="modal-body" id="theme-form-body"></div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-sm btn-secondary rounded-4" data-bs-dismiss="modal">Batal</button>
+                    <button type="button" class="btn btn-sm btn-primary rounded-4" onclick="undangan.console.themes.save(this)" data-offline-disabled="false">Simpan</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal form akun pembayaran -->
+    <div class="modal fade" id="modal-account-form" tabindex="-1" aria-hidden="true" aria-label="modal akun pembayaran">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content rounded-4">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="account-form-title" style="font-size: 1rem;">Akun Pembayaran</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                </div>
+                <div class="modal-body" id="account-form-body"></div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-sm btn-secondary rounded-4" data-bs-dismiss="modal">Batal</button>
+                    <button type="button" class="btn btn-sm btn-primary rounded-4" onclick="undangan.console.accounts.save(this)" data-offline-disabled="false">Simpan</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

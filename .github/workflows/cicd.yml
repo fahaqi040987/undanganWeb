@@ -1,9 +1,11 @@
-name: Code Analysis and Deploy
+name: Code Analysis and Build
 
 on:
   push:
     branches:
       - "4.x"
+      - "update-website"
+  pull_request:
 
 jobs:
   analyze-code:
@@ -19,68 +21,70 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "22"
-
-      - name: Install npm
-        run: npm install -g npm
+          cache: "npm"
 
       - name: Install dependencies
-        run: npm install
+        run: npm ci || npm install
 
       - name: Run ESLint (JavaScript)
-        run: npx eslint "js/**/*.js"
+        run: npm run lint:js
 
       - name: Run stylelint (CSS)
-        run: npx stylelint "css/**/*.css"
+        run: npm run lint:css
 
       - name: Run HTMLHint (HTML)
-        run: npx htmlhint "**/*.html"
+        run: npm run lint:html
 
-      - name: Run check circular dependency
-        run: npx madge --circular js
+      - name: Check circular dependency
+        run: npx madge --circular js server
 
-  deploy:
+      - name: Build bundle
+        run: npm run build
+
+  # Deploy terpisah dari analisis kode.
+  # Frontend statis dapat di-deploy ke Netlify, namun API (Express + SQLite)
+  # memerlukan host Node seperti Railway/Fly.io/VPS.
+  # Aktifkan hanya bila seluruh rahasia sudah diset.
+  deploy-frontend:
     needs: analyze-code
     runs-on: ubuntu-latest
     permissions:
-      contents: write
+      contents: read
+    if: github.event_name == 'push' && github.ref == 'refs/heads/4.x'
 
     steps:
-      - name: Checkout Code
+      - name: Checkout code
         uses: actions/checkout@v4
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: "22"
+          cache: "npm"
 
-      - name: Install npm
-        run: npm install -g npm
-
-      - name: Check if NETLIFY_AUTH_TOKEN is set
+      - name: Skip when Netlify secrets are missing
+        id: guard
         run: |
-          if [ -z "${{ secrets.NETLIFY_AUTH_TOKEN }}" ]; then
-            echo "NETLIFY_AUTH_TOKEN is not set. Skipping deployment."
-            exit 0
+          if [ -z "${{ secrets.NETLIFY_AUTH_TOKEN }}" ] || [ -z "${{ secrets.NETLIFY_SITE_ID }}" ]; then
+            echo "Rahasia Netlify belum diset — deploy dilewati."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Install Netlify CLI
-        run: npm install && npm install -g netlify-cli
+      - name: Install dependencies
+        if: steps.guard.outputs.skip == 'false'
+        run: npm ci || npm install
 
-      - name: Run Build
-        run: npm run build
-
-      - name: Add netlify.toml File for Headers
-        run: |
-          echo "[[headers]]" > netlify.toml
-          echo "  for = \"/*\"" >> netlify.toml
-          echo "  [headers.values]" >> netlify.toml
-          echo "    Access-Control-Allow-Origin = \"*\"" >> netlify.toml
-          echo "    Access-Control-Allow-Headers = \"*\"" >> netlify.toml
-          echo "    Access-Control-Allow-Methods = \"*\"" >> netlify.toml
-          echo "    Access-Control-Expose-Headers = \"*\"" >> netlify.toml
+      - name: Build public assets
+        if: steps.guard.outputs.skip == 'false'
+        run: npm run build:public
 
       - name: Deploy to Netlify
+        if: steps.guard.outputs.skip == 'false'
         env:
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
           NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
-        run: netlify deploy --prod --telemetry-disable --dir=. --auth=$NETLIFY_AUTH_TOKEN --site=$NETLIFY_SITE_ID
+        run: |
+          npm install -g netlify-cli
+          netlify deploy --prod --telemetry-disable --dir=public --auth="$NETLIFY_AUTH_TOKEN" --site="$NETLIFY_SITE_ID"

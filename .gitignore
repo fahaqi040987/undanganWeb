@@ -1,7 +1,25 @@
-CODE_OF_CONDUCT.md
-SECURITY.md
-node_modules
-package-lock.json
-dist
-public
+# dependencies & build output
+node_modules/
+dist/
+public/
+
+# tooling lokal
 .opencode/
+
+# environment (RAHASIA — jangan pernah di-commit)
+.env
+.env.local
+.env.*.local
+
+# database runtime
+data/
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# unggahan pengguna (bukti transfer) — butuh volume persisten, bukan git
+uploads/
+
+# os
+.DS_Store

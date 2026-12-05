@@ -1,6 +1,48 @@
 {
+    "name": "hapwed",
+    "version": "4.0.0",
+    "private": true,
+    "type": "module",
+    "description": "HapWed \u2014 undangan pernikahan online multi-tema dengan sewa langganan bulanan",
+    "engines": {
+        "node": ">=22"
+    },
+    "scripts": {
+        "dev": "concurrently -k -n api,bundle -c cyan,magenta \"node --watch server/index.js\" \"esbuild js/*.js --bundle --outdir=dist --watch=forever\"",
+        "start": "node server/index.js",
+        "build": "esbuild js/*.js --bundle --minify --outdir=dist",
+        "build:public": "npm run build && node --input-type=commonjs -e \"const fs = require('fs-extra'); fs.ensureDir('public').then(() => Promise.all(['assets', 'css', 'dist', 'index.html', 'dashboard.html', 'console.html'].filter(fs.existsSync).map((f) => fs.copy(f, 'public/' + f)))).then(() => console.log('Build public selesai'));\"",
+        "lint:js": "eslint js server",
+        "lint:css": "stylelint css",
+        "lint:html": "htmlhint **/*.html",
+        "db:generate": "drizzle-kit generate",
+        "db:migrate": "drizzle-kit migrate",
+        "db:push": "drizzle-kit push",
+        "db:studio": "drizzle-kit studio",
+        "db:seed": "node server/db/seed.js",
+        "media:normalize": "node server/scripts/normalize-media.js"
+    },
+    "dependencies": {
+        "bcryptjs": "^3.0.3",
+        "better-sqlite3": "^13.2.0",
+        "cors": "^2.8.6",
+        "dotenv": "^18.0.10",
+        "drizzle-orm": "^0.45.4",
+        "esbuild": "^0.25.10",
+        "express": "^5.3.0",
+        "express-rate-limit": "^8.7.5",
+        "helmet": "^8.3.0",
+        "jsonwebtoken": "^9.0.3",
+        "multer": "^2.5.0",
+        "nanoid": "^6.0.2",
+        "nodemailer": "^10.6.3",
+        "sharp": "^0.35.6",
+        "zod": "^4.6.7"
+    },
     "devDependencies": {
         "@eslint/js": "^9.37.0",
+        "concurrently": "^10.1.0",
+        "drizzle-kit": "^0.31.11",
         "eslint": "^9.37.0",
         "fs-extra": "^11.3.2",
         "globals": "^16.4.0",
@@ -8,16 +50,5 @@
         "madge": "^8.0.0",
         "stylelint": "^16.25.0",
         "stylelint-config-recommended": "^17.0.0"
-    },
-    "scripts": {
-        "lint:js": "eslint js",
-        "lint:css": "stylelint css",
-        "lint:html": "htmlhint **/*.html",
-        "dev": "npx esbuild js/*.js --bundle --outdir=dist --servedir=. --serve=8080",
-        "build": "npx esbuild js/*.js --bundle --minify --outdir=dist",
-        "build:public": "npm run build && node -e \"const fs = require('fs-extra'); fs.ensureDir('public').then(() => Promise.all(['assets', 'css', 'dist', 'index.html', 'dashboard.html'].map((f) => fs.copy(f, 'public/' + f)))).then(() => console.log('✅ Successfully!'));\""
-    },
-    "dependencies": {
-        "esbuild": "^0.25.10"
     }
 }

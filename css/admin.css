@@ -46,3 +46,144 @@ html[data-bs-theme="light"] .btn-theme-auto:hover:not(.nav-link.active) {
     color: var(--bs-light) !important;
     background-color: var(--bs-danger) !important;
 }
+/* ------------------------------------------------------------------ *
+ * Pemilih tema
+ * ------------------------------------------------------------------ */
+.theme-card {
+    cursor: pointer;
+    transition: transform 150ms ease, box-shadow 150ms ease;
+    overflow: hidden;
+}
+
+.theme-card:hover {
+    transform: translateY(-2px);
+}
+
+.theme-card.is-selected {
+    outline: 3px solid var(--bs-primary);
+    outline-offset: 2px;
+}
+
+.theme-swatch {
+    height: 5rem;
+    border-top-left-radius: inherit;
+    border-top-right-radius: inherit;
+}
+
+.theme-swatch-font {
+    font-family: 'Sacramento', cursive;
+    font-size: 1.5rem;
+    line-height: 1;
+}
+
+.theme-swatch-dots {
+    display: flex;
+    gap: 0.25rem;
+}
+
+.theme-swatch-dot {
+    width: 0.9rem;
+    height: 0.9rem;
+    border-radius: 50%;
+    border: 1px solid rgba(0, 0, 0, 0.15);
+}
+
+.theme-preview-frame {
+    width: 100%;
+    height: 70vh;
+    border: 0;
+    border-radius: 1rem;
+    background-color: var(--bs-gray-200);
+}
+
+.subscription-badge {
+    font-size: 0.7rem;
+    letter-spacing: 0.03em;
+}
+
+.stat-card-icon {
+    opacity: 0.85;
+}
+
+.payment-proof-thumb {
+    width: 100%;
+    max-height: 22rem;
+    object-fit: contain;
+    background-color: var(--bs-gray-100);
+    border-radius: 0.75rem;
+}
+
+/* ------------------------------------------------------------------ *
+ * Unggah media undangan
+ * ------------------------------------------------------------------ */
+.media-thumb {
+    display: block;
+    width: 5rem;
+    height: 5rem;
+    object-fit: cover;
+    border-radius: 0.85rem;
+    border: 1px solid var(--bs-border-color);
+    background-color: var(--bs-gray-200);
+}
+
+.media-thumb-square {
+    width: 100%;
+    height: 5.5rem;
+    border-radius: 0.75rem;
+}
+
+.media-thumb-empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--bs-secondary-color);
+    font-size: 1.25rem;
+}
+
+.media-gallery-item {
+    line-height: 0;
+}
+
+.media-gallery-actions {
+    position: absolute;
+    inset: auto 0 0 0;
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.2rem;
+    padding: 0.25rem;
+    background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.45));
+    border-bottom-left-radius: 0.75rem;
+    border-bottom-right-radius: 0.75rem;
+}
+
+.media-mini-btn {
+    width: 1.6rem;
+    height: 1.6rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.65rem;
+    line-height: 0;
+}
+
+html[data-bs-theme="dark"] .media-thumb {
+    background-color: var(--bs-gray-800);
+}
+
+/* ------------------------------------------------------------------ *
+ * Pemilih warna dress code
+ * ------------------------------------------------------------------ */
+#dresscode-color-list .form-control-color {
+    width: 2.6rem;
+    min-width: 2.6rem;
+    height: 1.9rem;
+}
+
+#dresscode-color-list [data-dress-label] {
+    letter-spacing: 0.03em;
+}
+
+/* Daftar tautan tamu (tab Bagikan) */
+#share-bulk-list .form-control {
+    min-width: 0;
+}

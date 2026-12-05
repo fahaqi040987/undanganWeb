@@ -19,6 +19,76 @@ export const defaultJSON = {
 
 export const cacheRequest = 'request';
 
+/**
+ * Base URL untuk seluruh panggilan API.
+ *
+ * Urutan:
+ * 1. atribut data-url pada <body> (disuntik server untuk halaman undangan)
+ * 2. origin halaman saat ini
+ *
+ * Selalu mengembalikan URL absolut yang valid sehingga `new URL(path, base)`
+ * tidak pernah melempar TypeError — penyebab tombol berhenti di "Loading".
+ *
+ * @returns {string}
+ */
+export const apiBase = () => {
+    const configured = typeof document === 'undefined'
+        ? ''
+        : (document.body?.getAttribute('data-url') ?? '').trim();
+
+    if (configured.length > 0) {
+        try {
+            return new URL(configured, window.location.href).href;
+        } catch {
+            console.warn(`[request] data-url tidak valid: "${configured}", memakai origin halaman.`);
+        }
+    }
+
+    return `${window.location.origin}/`;
+};
+
+/**
+ * Resolusi path relatif terhadap base API.
+ * @param {string} path
+ * @returns {string}
+ */
+const resolveUrl = (path) => {
+    try {
+        return new URL(path, apiBase()).href;
+    } catch {
+        return new URL(path, window.location.origin).href;
+    }
+};
+
+/**
+ * Beri batas waktu pada sebuah promise.
+ * @template T
+ * @param {Promise<T>} promise
+ * @param {number} ms 0 = tanpa batas
+ * @returns {Promise<T>}
+ */
+const withDeadline = (promise, ms) => {
+    if (!ms || ms <= 0) {
+        return promise;
+    }
+
+    /** @type {ReturnType<typeof setTimeout>|null} */
+    let timer = null;
+
+    const deadline = new Promise((resolve, reject) => {
+        void resolve;
+        timer = setTimeout(() => {
+            reject(new Error('🟥 Permintaan melebihi batas waktu. Periksa koneksi atau server.'));
+        }, ms);
+    });
+
+    return Promise.race([promise, deadline]).finally(() => {
+        if (timer) {
+            clearTimeout(timer);
+        }
+    });
+};
+
 export const pool = (() => {
     /**
      * @type {Map<string, Cache>|null}
@@ -156,6 +226,12 @@ export const request = (method, path) => {
     let reqAttempts = 0;
     let reqNoBody = false;
     let reqForceCache = false;
+
+    /**
+     * Batas waktu permintaan (ms). Mencegah UI berhenti di "Loading"
+     * selamanya ketika server tidak merespons. 0 = tanpa batas.
+     */
+    let reqTimeout = 30000;
 
     /**
      * @type {string|null}
@@ -326,7 +402,7 @@ export const request = (method, path) => {
                 Object.keys(defaultJSON).forEach((k) => req.headers.delete(k));
             }
 
-            return baseFetch(new URL(path, document.body.getAttribute('data-url'))).then((res) => {
+            return withDeadline(baseFetch(resolveUrl(path)), reqTimeout).then((res) => {
                 if (downName && res.ok) {
                     return baseDownload(res).then((r) => ({
                         code: r.status,
@@ -355,13 +431,23 @@ export const request = (method, path) => {
                     return err;
                 }
 
-                if (err.name === ERROR_TYPE) {
-                    err = new Error('🟥 Network error or rate limit exceeded');
+                if (err.name === ERROR_TYPE && /fetch|network|load failed/i.test(err.message)) {
+                    err = new Error('🟥 Gagal terhubung ke server. Periksa koneksi Anda.');
                 }
 
                 alert(err.message ?? String(err));
                 throw err;
             });
+        },
+        /**
+         * Batas waktu permintaan dalam milidetik. 0 = tanpa batas
+         * (dipakai untuk unggah/unduh berkas besar).
+         * @param {number} [ms=30000]
+         * @returns {ReturnType<typeof request>}
+         */
+        withTimeout(ms = 30000) {
+            reqTimeout = ms;
+            return this;
         },
         /**
          * @param {number} [ttl=21600000]
@@ -468,6 +554,22 @@ export const request = (method, path) => {
             }
 
             req.body = JSON.stringify(body);
+            return this;
+        },
+        /**
+         * Kirim FormData (unggah berkas). Content-Type dibiarkan
+         * diatur otomatis oleh browser agar boundary benar.
+         * @param {FormData} formData
+         * @returns {ReturnType<typeof request>}
+         */
+        bodyForm(formData) {
+            if (req.method === HTTP_GET) {
+                throw new Error('GET method does not support body');
+            }
+
+            Object.keys(defaultJSON).forEach((k) => req.headers.delete(k));
+            req.body = formData;
+
             return this;
         },
     };

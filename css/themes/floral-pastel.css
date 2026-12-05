@@ -1,0 +1,29 @@
+/* ===================================================================
+ * Tema: Floral Pastel
+ * Pastel pink dengan aksen bunga, manis dan ceria.
+ * =================================================================== */
+:root[data-theme="floral-pastel"] {
+    --theme-primary: #e08fa8;
+    --theme-primary-rgb: 224, 143, 168;
+    --theme-accent: #fde8ef;
+    --theme-accent-rgb: 253, 232, 239;
+
+    --theme-bg-light: #fffafc;
+    --theme-bg-dark: #1d1317;
+    --theme-surface-light: #fdf0f5;
+    --theme-surface-dark: #2b1c22;
+    --theme-card-light: #ffffff;
+    --theme-card-dark: #251820;
+
+    --theme-text-light: #4a2b36;
+    --theme-text-dark: #fbeef3;
+
+    --theme-font-heading: 'Sacramento', cursive;
+    --theme-font-body: 'Josefin Sans', sans-serif;
+    --theme-radius: 1.75rem;
+    --theme-ornament: radial-gradient(
+        circle at 12% 18%,
+        rgba(var(--theme-primary-rgb), 0.12) 0 6px,
+        transparent 7px
+    );
+}

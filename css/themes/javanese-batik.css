@@ -1,0 +1,31 @@
+/* ===================================================================
+ * Tema: Javanese Batik
+ * Cokelat sogan dan krem gading bernuansa adat Jawa.
+ * =================================================================== */
+:root[data-theme="javanese-batik"] {
+    --theme-primary: #8b5e34;
+    --theme-primary-rgb: 139, 94, 52;
+    --theme-accent: #e9d8a6;
+    --theme-accent-rgb: 233, 216, 166;
+
+    --theme-bg-light: #fdf8ef;
+    --theme-bg-dark: #1a120b;
+    --theme-surface-light: #f6ecd9;
+    --theme-surface-dark: #2a1d12;
+    --theme-card-light: #fffdf8;
+    --theme-card-dark: #221709;
+
+    --theme-text-light: #3a2a18;
+    --theme-text-dark: #f3e8d6;
+
+    --theme-font-heading: 'Sacramento', cursive;
+    --theme-font-body: 'Josefin Sans', sans-serif;
+    --theme-radius: 1rem;
+    --theme-ornament: repeating-linear-gradient(
+        45deg,
+        transparent,
+        transparent 8px,
+        rgba(var(--theme-primary-rgb), 0.06) 8px,
+        rgba(var(--theme-primary-rgb), 0.06) 9px
+    );
+}

@@ -1,0 +1,25 @@
+/* ===================================================================
+ * Tema: Midnight Noir
+ * Hitam elegan dengan aksen emas. Dramatis untuk resepsi malam.
+ * =================================================================== */
+:root[data-theme="midnight-noir"] {
+    --theme-primary: #c9a227;
+    --theme-primary-rgb: 201, 162, 39;
+    --theme-accent: #2a2a2a;
+    --theme-accent-rgb: 42, 42, 42;
+
+    --theme-bg-light: #f7f7f5;
+    --theme-bg-dark: #0d0d0d;
+    --theme-surface-light: #efefec;
+    --theme-surface-dark: #1a1a1a;
+    --theme-card-light: #ffffff;
+    --theme-card-dark: #151515;
+
+    --theme-text-light: #1c1c1c;
+    --theme-text-dark: #f2f2f0;
+
+    --theme-font-heading: 'Sacramento', cursive;
+    --theme-font-body: 'Josefin Sans', sans-serif;
+    --theme-radius: 0.75rem;
+    --theme-ornament: none;
+}

@@ -2,6 +2,8 @@ import { video } from './video.js';
 import { image } from './image.js';
 import { audio } from './audio.js';
 import { progress } from './progress.js';
+import { render } from './render.js';
+import { themeSkin } from './theme-skin.js';
 import { util } from '../../common/util.js';
 import { bs } from '../../libs/bootstrap.js';
 import { loader } from '../../libs/loader.js';
@@ -62,15 +64,12 @@ export const guest = (() => {
      */
     const showGuestName = () => {
         /**
-         * Make sure "to=" is the last query string.
-         * Ex. ulems.my.id/?id=some-uuid-here&to=name
+         * Nama tamu diambil dari query `?to=` — aman terhadap urutan
+         * parameter lain (mis. ?to=Budi&theme=floral-pastel).
+         * Ex. hapwed.id/u/nama-pasangan?to=nama-tamu
          */
-        const raw = window.location.search.split('to=');
-        let name = null;
-
-        if (raw.length > 1 && raw[1].length >= 1) {
-            name = window.decodeURIComponent(raw[1]);
-        }
+        const rawName = new URLSearchParams(window.location.search).get('to');
+        const name = rawName && rawName.trim().length > 0 ? rawName.trim() : null;
 
         if (name) {
             const guestName = document.getElementById('guest-name');
@@ -247,19 +246,27 @@ export const guest = (() => {
      */
     const buildGoogleCalendar = () => {
         /**
-         * @param {string} d 
+         * @param {string} d format "YYYY-MM-DD HH:mm"
          * @returns {string}
          */
         const formatDate = (d) => (new Date(d.replace(' ', 'T') + ':00Z')).toISOString().replace(/[-:]/g, '').split('.').shift();
 
+        const inv = render.get();
+        const akad = inv?.data?.events?.akad ?? {};
+        const h = inv?.data?.headline ?? {};
+
+        const date = akad.date ?? '2024-01-01';
+        const startTime = /^\d{2}:\d{2}$/.test(String(akad.timeStart)) ? akad.timeStart : '09:00';
+        const endTime = /^\d{2}:\d{2}$/.test(String(akad.timeEnd)) ? akad.timeEnd : '10:00';
+
         const url = new URL('https://calendar.google.com/calendar/render');
         const data = new URLSearchParams({
             action: 'TEMPLATE',
-            text: 'The Wedding of Wahyu and Riski',
-            dates: `${formatDate('2023-03-15 10:00')}/${formatDate('2023-03-15 11:00')}`,
-            details: 'Tanpa mengurangi rasa hormat, kami mengundang Anda untuk berkenan menghadiri acara pernikahan kami. Terima kasih atas perhatian dan doa restu Anda, yang menjadi kebahagiaan serta kehormatan besar bagi kami.',
-            location: 'RT 10 RW 02, Desa Pajerukan, Kec. Kalibagor, Kab. Banyumas, Jawa Tengah 53191.',
-            ctz: config.get('tz'),
+            text: `The Wedding of ${h.coupleLabel ?? 'Wahyu & Riski'}`,
+            dates: `${formatDate(`${date} ${startTime}`)}/${formatDate(`${date} ${endTime}`)}`,
+            details: h.invitationText ?? '',
+            location: akad.address ?? '',
+            ctz: inv?.tz ?? config.get('tz') ?? 'Asia/Jakarta',
         });
 
         url.search = data.toString();
@@ -314,9 +321,33 @@ export const guest = (() => {
     };
 
     /**
+     * @type {boolean}
+     */
+    let hasBooted = false;
+
+    /**
+     * Jalankan booting sekali saja.
+     *
+     * `progress.invalid` terjadi bila ada aset gagal dimuat (mis. berkas media
+     * yang hilang). Tanpa ini, event `progress.done` tidak pernah terkirim dan
+     * undangan tertahan di layar loading selamanya.
      * @returns {void}
      */
-    const pageLoaded = () => {
+    const bootOnce = () => {
+        if (hasBooted) {
+            return;
+        }
+
+        hasBooted = true;
+        booting().catch(() => {
+            // biarkan undangan tampil apa adanya
+        });
+    };
+
+    /**
+     * @returns {Promise<void>}
+     */
+    const pageLoaded = async () => {
         lang.init();
         offline.init();
         comment.init();
@@ -325,15 +356,28 @@ export const guest = (() => {
         config = storage('config');
         information = storage('information');
 
+        const token = document.body.getAttribute('data-key');
+        const slug = document.body.getAttribute('data-slug');
+        const params = new URLSearchParams(window.location.search);
+
+        // Hidrasi konten undangan HARUS sebelum media di-init,
+        // karena image.init() mengambil snapshot elemen <img> saat itu juga.
+        if (slug && slug.length > 0) {
+            try {
+                await render.hydrate(slug);
+            } catch {
+                // gagal hidrasi: template default tetap tampil
+            }
+        }
+
         const vid = video.init();
         const img = image.init();
         const aud = audio.init();
         const lib = loaderLibs();
-        const token = document.body.getAttribute('data-key');
-        const params = new URLSearchParams(window.location.search);
 
         window.addEventListener('resize', util.debounce(slide));
-        document.addEventListener('undangan.progress.done', () => booting());
+        document.addEventListener('undangan.progress.done', bootOnce);
+        document.addEventListener('undangan.progress.invalid', bootOnce);
         document.addEventListener('hide.bs.modal', () => document.activeElement?.blur());
         document.getElementById('button-modal-download').addEventListener('click', (e) => {
             img.download(e.currentTarget.getAttribute('data-src'));
@@ -384,14 +428,22 @@ export const guest = (() => {
      * @returns {object}
      */
     const init = () => {
+        // Terapkan tema dari query (?theme=slug) untuk pratinjau.
+        themeSkin.applyFromQuery();
+
         theme.init();
-        session.init();
+
+        // Mode 'guest' memakai kunci token sendiri (guest_token) sehingga
+        // access key undangan TIDAK menimpa JWT penyewa di localStorage.
+        // Ini krusial saat undangan dibuka di iframe pratinjau dari dashboard:
+        // jika token tertimpa, penyewa langsung ter-logout.
+        session.init('guest');
 
         if (session.isAdmin()) {
-            storage('user').clear();
+            // Penyewa membuka undangannya sendiri: bersihkan cache guest saja.
+            // JANGAN menyentuh storage('session') / storage('user') milik dashboard.
             storage('owns').clear();
             storage('likes').clear();
-            storage('session').clear();
             storage('comment').clear();
         }
 
