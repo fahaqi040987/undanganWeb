@@ -58,10 +58,19 @@ export const navbar = (() => {
         showActiveTab(btn, 'button-subscription');
     };
 
+    /**
+     * @param {HTMLElement} btn
+     * @returns {void}
+     */
+    const buttonNavShare = (btn) => {
+        showActiveTab(btn, 'button-share');
+    };
+
     return {
         buttonNavHome,
         buttonNavInvitation,
         buttonNavSubscription,
+        buttonNavShare,
         buttonNavSetting,
         buttonNavTheme,
     };

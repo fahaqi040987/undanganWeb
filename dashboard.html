@@ -5,17 +5,17 @@
     <!-- Common -->
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Dashboard Ulems">
-    <title>Dashboard Ulems</title>
+    <meta name="description" content="Dashboard HapWed">
+    <title>Dashboard HapWed</title>
 
     <!-- Appearance -->
     <meta name="mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-title" content="Dashboard Ulems">
+    <meta name="apple-mobile-web-app-title" content="Dashboard HapWed">
     <meta name="theme-color" content="#f8f9fa">
     <meta name="color-scheme" content="dark light">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <link rel="icon" type="image/png" sizes="192x192" href="https://ulems.my.id/assets/images/icon-192x192.png">
-    <link rel="apple-touch-icon" sizes="192x192" href="https://ulems.my.id/assets/images/icon-192x192.png">
+    <link rel="icon" type="image/png" href="/assets/images/favicon.png">
+    <link rel="apple-touch-icon" href="/assets/images/favicon.png">
 
     <!-- Preconnect CDN -->
     <link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
@@ -70,6 +70,12 @@
                 </button>
             </li>
             <li class="nav-item">
+                <button class="nav-link" onclick="undangan.admin.navbar.buttonNavShare(this)">
+                    <i class="fa-solid fa-link"></i>
+                    <span class="d-block" style="font-size: 0.7rem;">Bagikan</span>
+                </button>
+            </li>
+            <li class="nav-item">
                 <button class="nav-link" onclick="undangan.admin.navbar.buttonNavSetting(this)">
                     <i class="fa-solid fa-gear"></i>
                     <span class="d-block" style="font-size: 0.7rem;">Setting</span>
@@ -89,7 +95,7 @@
 
         <!-- Header -->
         <div class="d-none d-sm-flex justify-content-between align-items-center mt-4 mb-5 pt-1">
-            <h4 class="m-0 p-0 flex-grow-1 fw-bold">Undangan<i class="fa-solid fa-fire text-danger ms-2"></i></h4>
+            <h4 class="m-0 p-0 flex-grow-1 fw-bold">Undangan<i class="fa-solid fa-scroll text-danger ms-2"></i></h4>
             <div class="m-0 p-0 flex-grow-1 text-end" id="dashboard-name" style="font-size: 1.4rem;">
                 <div class="placeholder-wave">
                     <span class="placeholder col-6 rounded-4"></span>
@@ -116,6 +122,11 @@
                     <li class="nav-item pe-2" role="presentation">
                         <button class="btn-theme-auto nav-link w-100 text-start fw-semibold my-1 rounded-4 shadow-sm" data-bs-toggle="pill" data-bs-target="#pills-subscription" id="button-subscription" type="button" role="tab" aria-controls="pills-subscription" aria-selected="false">
                             <i class="fa-solid fa-crown ms-3 me-2"></i>Langganan
+                        </button>
+                    </li>
+                    <li class="nav-item pe-2" role="presentation">
+                        <button class="btn-theme-auto nav-link w-100 text-start fw-semibold my-1 rounded-4 shadow-sm" data-bs-toggle="pill" data-bs-target="#pills-share" id="button-share" type="button" role="tab" aria-controls="pills-share" aria-selected="false">
+                            <i class="fa-solid fa-link ms-3 me-2"></i>Bagikan
                         </button>
                     </li>
                     <li class="nav-item pe-2" role="presentation">
@@ -409,8 +420,8 @@
                         </div>
 
                         <div class="p-3 bg-theme-auto mb-4 rounded-4 shadow">
-                            <p class="mx-0 mt-0 mb-1 p-0 fw-bold"><i class="fa-solid fa-heart me-2"></i>Love Project</p>
-                            <p class="m-0 p-0">Discover and support this project on <i class="fa-brands fa-github me-1"></i><a target="_blank" href="https://github.com/dewanakl/undangan">GitHub</a></p>
+                            <p class="mx-0 mt-0 mb-1 p-0 fw-bold"><i class="fa-solid fa-heart me-2"></i>Tentang HapWed</p>
+                            <p class="m-0 p-0">Dikelola oleh <strong>HapWed</strong> — undangan pernikahan online dengan tema pilihan dan sewa bulanan.</p>
                         </div>
                     </section>
 
@@ -424,6 +435,24 @@
                                 <button class="btn btn-primary rounded-3 btn-sm shadow-sm my-0 ms-0 me-2 pb-0" onclick="undangan.admin.invitationForm.save(this)" data-offline-disabled="false">
                                     <i class="fa-solid fa-floppy-disk"></i><span class="d-none d-sm-inline ms-2">Simpan</span>
                                 </button>
+                            </div>
+                        </div>
+
+                        <!-- Foto Utama -->
+                        <div class="p-3 bg-theme-auto mb-3 rounded-4 shadow">
+                            <p class="mx-0 mt-0 mb-2 p-0 fw-bold"><i class="fa-solid fa-image me-2"></i>Foto Utama (Welcome)</p>
+                            <p class="text-secondary mb-2" style="font-size: 0.78rem;">Dipakai pada layar pembuka &amp; foto setelah undangan dibuka. Bila kosong, tampil ikon netral.</p>
+                            <div class="d-flex align-items-start gap-2">
+                                <div id="media-preview-cover"></div>
+                                <div class="flex-grow-1">
+                                    <input type="file" class="d-none" id="media-input-cover" accept="image/jpeg,image/png,image/webp" onchange="undangan.admin.mediaUploader.changed('cover', this)">
+                                    <div class="d-flex gap-1 flex-wrap">
+                                        <button type="button" class="btn btn-sm btn-primary rounded-4 shadow-sm" onclick="undangan.admin.mediaUploader.pick('cover')"><i class="fa-solid fa-upload me-1"></i>Pilih Foto</button>
+                                        <button type="button" class="btn btn-sm btn-outline-danger rounded-4 shadow-sm d-none" id="media-remove-cover" onclick="undangan.admin.mediaUploader.removeSingle('cover')"><i class="fa-solid fa-trash-can"></i></button>
+                                    </div>
+                                    <small class="d-block text-secondary mt-1" style="font-size: 0.72rem;">Disarankan potret (persegi), JPG/PNG/WEBP maks 5 MB.</small>
+                                    <small class="d-block text-secondary" id="media-status-cover" style="font-size: 0.72rem;"></small>
+                                </div>
                             </div>
                         </div>
 
@@ -462,9 +491,19 @@
                                     <label class="form-label my-1" for="inv-groom-order" style="font-size: 0.85rem;">Putra ke-</label>
                                     <input type="text" class="form-control form-control-sm rounded-4 shadow-sm" id="inv-groom-order" maxlength="40" placeholder="Putra ke-1">
                                 </div>
-                                <div class="col-6">
-                                    <label class="form-label my-1" for="inv-groom-photo" style="font-size: 0.85rem;">URL Foto</label>
-                                    <input type="text" class="form-control form-control-sm rounded-4 shadow-sm" id="inv-groom-photo" maxlength="300" placeholder="/assets/images/cowo.webp">
+                            </div>
+
+                            <label class="form-label my-1" style="font-size: 0.85rem;">Foto Mempelai Pria</label>
+                            <div class="d-flex align-items-start gap-2 mb-2">
+                                <div id="media-preview-groom_photo"></div>
+                                <div class="flex-grow-1">
+                                    <input type="file" class="d-none" id="media-input-groom_photo" accept="image/jpeg,image/png,image/webp" onchange="undangan.admin.mediaUploader.changed('groom_photo', this)">
+                                    <div class="d-flex gap-1 flex-wrap">
+                                        <button type="button" class="btn btn-sm btn-primary rounded-4 shadow-sm" onclick="undangan.admin.mediaUploader.pick('groom_photo')"><i class="fa-solid fa-upload me-1"></i>Pilih Foto</button>
+                                        <button type="button" class="btn btn-sm btn-outline-danger rounded-4 shadow-sm d-none" id="media-remove-groom_photo" onclick="undangan.admin.mediaUploader.removeSingle('groom_photo')"><i class="fa-solid fa-trash-can"></i></button>
+                                    </div>
+                                    <small class="d-block text-secondary mt-1" style="font-size: 0.72rem;">JPG/PNG/WEBP, maks 5 MB.</small>
+                                    <small class="d-block text-secondary" id="media-status-groom_photo" style="font-size: 0.72rem;"></small>
                                 </div>
                             </div>
 
@@ -487,9 +526,19 @@
                                     <label class="form-label my-1" for="inv-bride-order" style="font-size: 0.85rem;">Putri ke-</label>
                                     <input type="text" class="form-control form-control-sm rounded-4 shadow-sm" id="inv-bride-order" maxlength="40" placeholder="Putri ke-2">
                                 </div>
-                                <div class="col-6">
-                                    <label class="form-label my-1" for="inv-bride-photo" style="font-size: 0.85rem;">URL Foto</label>
-                                    <input type="text" class="form-control form-control-sm rounded-4 shadow-sm" id="inv-bride-photo" maxlength="300" placeholder="/assets/images/cewe.webp">
+                            </div>
+
+                            <label class="form-label my-1" style="font-size: 0.85rem;">Foto Mempelai Wanita</label>
+                            <div class="d-flex align-items-start gap-2 mb-2">
+                                <div id="media-preview-bride_photo"></div>
+                                <div class="flex-grow-1">
+                                    <input type="file" class="d-none" id="media-input-bride_photo" accept="image/jpeg,image/png,image/webp" onchange="undangan.admin.mediaUploader.changed('bride_photo', this)">
+                                    <div class="d-flex gap-1 flex-wrap">
+                                        <button type="button" class="btn btn-sm btn-primary rounded-4 shadow-sm" onclick="undangan.admin.mediaUploader.pick('bride_photo')"><i class="fa-solid fa-upload me-1"></i>Pilih Foto</button>
+                                        <button type="button" class="btn btn-sm btn-outline-danger rounded-4 shadow-sm d-none" id="media-remove-bride_photo" onclick="undangan.admin.mediaUploader.removeSingle('bride_photo')"><i class="fa-solid fa-trash-can"></i></button>
+                                    </div>
+                                    <small class="d-block text-secondary mt-1" style="font-size: 0.72rem;">JPG/PNG/WEBP, maks 5 MB.</small>
+                                    <small class="d-block text-secondary" id="media-status-bride_photo" style="font-size: 0.72rem;"></small>
                                 </div>
                             </div>
 
@@ -540,15 +589,47 @@
                             <p class="mx-0 mt-0 mb-2 p-0 fw-bold"><i class="fa-solid fa-map-location-dot me-2"></i>Lokasi</p>
                             <label class="form-label my-1" for="inv-location-address" style="font-size: 0.85rem;">Alamat</label>
                             <textarea class="form-control form-control-sm rounded-4 shadow-sm mb-2" id="inv-location-address" rows="2" maxlength="300"></textarea>
-                            <label class="form-label my-1" for="inv-location-maps" style="font-size: 0.85rem;">URL Google Maps</label>
-                            <input type="text" class="form-control form-control-sm rounded-4 shadow-sm" id="inv-location-maps" maxlength="300" placeholder="https://goo.gl/maps/...">
+                            <label class="form-label my-1" for="inv-location-maps" style="font-size: 0.85rem;">Tautan Google Maps</label>
+                            <input type="text" class="form-control form-control-sm rounded-4 shadow-sm" id="inv-location-maps" maxlength="300" placeholder="https://maps.app.goo.gl/...">
+
+                            <div class="alert alert-info rounded-4 mt-2 mb-2 py-2 px-3" style="font-size: 0.78rem;">
+                                <p class="fw-bold mb-1"><i class="fa-solid fa-circle-question me-1"></i>Cara memasang tautan Google Maps</p>
+                                <ol class="mb-1 ps-3">
+                                    <li>Buka <strong>Google Maps</strong> (aplikasi atau maps.google.com)</li>
+                                    <li>Cari lokasi acara, lalu tekan lama / klik titik lokasi tersebut</li>
+                                    <li>Pilih <strong>Bagikan</strong> &rarr; <strong>Salin tautan</strong></li>
+                                    <li>Tempel di kolom di atas</li>
+                                </ol>
+                                <p class="mb-1 text-secondary">Contoh tautan yang benar:</p>
+                                <p class="mb-1"><code style="font-size: 0.72rem;">https://maps.app.goo.gl/AbCdEf123</code><br><code style="font-size: 0.72rem;">https://www.google.com/maps/place/...</code></p>
+                                <button type="button" class="btn btn-sm btn-outline-secondary rounded-4 py-0 px-2" onclick="undangan.admin.invitationForm.openMaps()">
+                                    <i class="fa-solid fa-map-location-dot me-1"></i>Buka Google Maps dari alamat
+                                </button>
+                            </div>
+
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="inv-location-maps-empty">
+                                <label class="form-check-label" for="inv-location-maps-empty" style="font-size: 0.78rem;">Lokasi daring / tanpa peta (kosongkan tombol peta)</label>
+                            </div>
                         </div>
 
                         <!-- Dresscode -->
                         <div class="p-3 bg-theme-auto mb-3 rounded-4 shadow">
                             <p class="mx-0 mt-0 mb-2 p-0 fw-bold"><i class="fa-solid fa-shirt me-2"></i>Dress Code</p>
-                            <label class="form-label my-1" for="inv-dresscode-colors" style="font-size: 0.85rem;">Warna (pisahkan dengan koma)</label>
-                            <input type="text" class="form-control form-control-sm rounded-4 shadow-sm mb-2" id="inv-dresscode-colors" maxlength="120" placeholder="#ffffff, #7fffd4, #32cd32">
+                            <label class="form-label my-1" style="font-size: 0.85rem;">Warna Dress Code</label>
+                            <div id="dresscode-color-list" class="mb-2"></div>
+                            <input type="hidden" id="inv-dresscode-colors">
+                            <div class="d-flex gap-1 flex-wrap align-items-center mb-2">
+                                <button type="button" class="btn btn-sm btn-primary rounded-4 shadow-sm" onclick="undangan.admin.invitationForm.addDressColor()"><i class="fa-solid fa-plus me-1"></i>Tambah Warna</button>
+                            </div>
+                            <small class="d-block text-secondary mb-2" style="font-size: 0.72rem;">Palet cepat:</small>
+                            <div class="d-flex gap-1 flex-wrap mb-2">
+                                <button type="button" class="btn btn-sm btn-outline-secondary rounded-4 py-0 px-2" style="font-size: 0.72rem;" onclick="undangan.admin.invitationForm.applyDressPreset('earth')">Earth Tone</button>
+                                <button type="button" class="btn btn-sm btn-outline-secondary rounded-4 py-0 px-2" style="font-size: 0.72rem;" onclick="undangan.admin.invitationForm.applyDressPreset('pastel')">Pastel</button>
+                                <button type="button" class="btn btn-sm btn-outline-secondary rounded-4 py-0 px-2" style="font-size: 0.72rem;" onclick="undangan.admin.invitationForm.applyDressPreset('mono')">Monokrom</button>
+                                <button type="button" class="btn btn-sm btn-outline-secondary rounded-4 py-0 px-2" style="font-size: 0.72rem;" onclick="undangan.admin.invitationForm.applyDressPreset('gold')">Gold</button>
+                                <button type="button" class="btn btn-sm btn-outline-secondary rounded-4 py-0 px-2" style="font-size: 0.72rem;" onclick="undangan.admin.invitationForm.applyDressPreset('sage')">Sage</button>
+                            </div>
                             <label class="form-label my-1" for="inv-dresscode-note" style="font-size: 0.85rem;">Catatan</label>
                             <input type="text" class="form-control form-control-sm rounded-4 shadow-sm" id="inv-dresscode-note" maxlength="160">
                         </div>
@@ -574,8 +655,17 @@
                         <!-- Galeri -->
                         <div class="p-3 bg-theme-auto mb-3 rounded-4 shadow">
                             <p class="mx-0 mt-0 mb-2 p-0 fw-bold"><i class="fa-solid fa-images me-2"></i>Galeri</p>
-                            <label class="form-label my-1" for="inv-gallery" style="font-size: 0.85rem;">Satu URL per baris</label>
-                            <textarea class="form-control form-control-sm rounded-4 shadow-sm" id="inv-gallery" rows="4" maxlength="2000" placeholder="/assets/images/bg.webp"></textarea>
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <small class="text-secondary" style="font-size: 0.75rem;">Unggah langsung dari perangkat. Urutan bisa digeser.</small>
+                                <span class="badge text-bg-secondary subscription-badge" id="media-gallery-usage">0/30 foto</span>
+                            </div>
+                            <input type="file" class="d-none" id="media-input-gallery" accept="image/jpeg,image/png,image/webp" multiple onchange="undangan.admin.mediaUploader.changed('gallery', this)">
+                            <div class="row g-2 mb-2" id="media-gallery-grid"></div>
+                            <div class="d-flex align-items-center gap-2">
+                                <button type="button" class="btn btn-sm btn-primary rounded-4 shadow-sm" onclick="undangan.admin.mediaUploader.pick('gallery')"><i class="fa-solid fa-plus me-1"></i>Tambah Foto</button>
+                                <small class="text-secondary" id="media-status-gallery" style="font-size: 0.72rem;"></small>
+                            </div>
+                            <small class="d-block text-secondary mt-1" style="font-size: 0.72rem;">JPG/PNG/WEBP, maks 5 MB per foto. Galeri hanya dapat diunggah selama masa aktif undangan berjalan.</small>
                         </div>
 
                         <!-- Hadiah -->
@@ -594,8 +684,19 @@
                             <label class="form-label my-1" for="inv-gift-bank-holder" style="font-size: 0.85rem;">Atas Nama</label>
                             <input type="text" class="form-control form-control-sm rounded-4 shadow-sm mb-2" id="inv-gift-bank-holder" maxlength="80">
 
-                            <label class="form-label my-1" for="inv-gift-qris" style="font-size: 0.85rem;">URL Gambar QRIS</label>
-                            <input type="text" class="form-control form-control-sm rounded-4 shadow-sm mb-2" id="inv-gift-qris" maxlength="300">
+                            <label class="form-label my-1" style="font-size: 0.85rem;">Gambar QRIS</label>
+                            <div class="d-flex align-items-start gap-2 mb-2">
+                                <div id="media-preview-qris"></div>
+                                <div class="flex-grow-1">
+                                    <input type="file" class="d-none" id="media-input-qris" accept="image/jpeg,image/png,image/webp" onchange="undangan.admin.mediaUploader.changed('qris', this)">
+                                    <div class="d-flex gap-1 flex-wrap">
+                                        <button type="button" class="btn btn-sm btn-primary rounded-4 shadow-sm" onclick="undangan.admin.mediaUploader.pick('qris')"><i class="fa-solid fa-upload me-1"></i>Pilih Gambar</button>
+                                        <button type="button" class="btn btn-sm btn-outline-danger rounded-4 shadow-sm d-none" id="media-remove-qris" onclick="undangan.admin.mediaUploader.removeSingle('qris')"><i class="fa-solid fa-trash-can"></i></button>
+                                    </div>
+                                    <small class="d-block text-secondary mt-1" style="font-size: 0.72rem;">JPG/PNG/WEBP, maks 5 MB.</small>
+                                    <small class="d-block text-secondary" id="media-status-qris" style="font-size: 0.72rem;"></small>
+                                </div>
+                            </div>
 
                             <div class="row g-2">
                                 <div class="col-6">
@@ -612,16 +713,76 @@
                         <!-- Media -->
                         <div class="p-3 bg-theme-auto mb-4 rounded-4 shadow">
                             <p class="mx-0 mt-0 mb-2 p-0 fw-bold"><i class="fa-solid fa-photo-film me-2"></i>Media</p>
-                            <label class="form-label my-1" for="inv-music" style="font-size: 0.85rem;">URL Musik (mp3)</label>
-                            <input type="text" class="form-control form-control-sm rounded-4 shadow-sm mb-2" id="inv-music" maxlength="300">
-                            <label class="form-label my-1" for="inv-video" style="font-size: 0.85rem;">URL Video (mp4)</label>
-                            <input type="text" class="form-control form-control-sm rounded-4 shadow-sm" id="inv-video" maxlength="300">
+                            <label class="form-label my-1" style="font-size: 0.85rem;">Musik Latar</label>
+                            <input type="file" class="d-none" id="media-input-music" accept="audio/mpeg,audio/mp4" onchange="undangan.admin.mediaUploader.changed('music', this)">
+                            <div id="media-preview-music" class="mb-1"></div>
+                            <div class="d-flex gap-1 flex-wrap mb-1">
+                                <button type="button" class="btn btn-sm btn-primary rounded-4 shadow-sm" onclick="undangan.admin.mediaUploader.pick('music')"><i class="fa-solid fa-upload me-1"></i>Pilih Musik</button>
+                                <button type="button" class="btn btn-sm btn-outline-danger rounded-4 shadow-sm d-none" id="media-remove-music" onclick="undangan.admin.mediaUploader.removeSingle('music')"><i class="fa-solid fa-trash-can"></i></button>
+                            </div>
+                            <small class="d-block text-secondary mb-3" id="media-status-music" style="font-size: 0.72rem;">MP3/M4A, maks 15 MB.</small>
+
+                            <label class="form-label my-1" style="font-size: 0.85rem;">Video Kisah Cinta</label>
+                            <input type="file" class="d-none" id="media-input-video" accept="video/mp4" onchange="undangan.admin.mediaUploader.changed('video', this)">
+                            <div id="media-preview-video" class="mb-1"></div>
+                            <div class="d-flex gap-1 flex-wrap mb-1">
+                                <button type="button" class="btn btn-sm btn-primary rounded-4 shadow-sm" onclick="undangan.admin.mediaUploader.pick('video')"><i class="fa-solid fa-upload me-1"></i>Pilih Video</button>
+                                <button type="button" class="btn btn-sm btn-outline-danger rounded-4 shadow-sm d-none" id="media-remove-video" onclick="undangan.admin.mediaUploader.removeSingle('video')"><i class="fa-solid fa-trash-can"></i></button>
+                            </div>
+                            <small class="d-block text-secondary" id="media-status-video" style="font-size: 0.72rem;">MP4, maks 50 MB.</small>
                         </div>
 
                         <div class="d-grid mb-4">
                             <button class="btn btn-primary rounded-4 shadow-sm" onclick="undangan.admin.invitationForm.save(this)" data-offline-disabled="false">
                                 <i class="fa-solid fa-floppy-disk me-2"></i>Simpan Konten
                             </button>
+                        </div>
+                    </section>
+
+                    <!-- Bagikan -->
+                    <section class="tab-pane fade" id="pills-share" role="tabpanel" tabindex="0">
+
+                        <!-- Sub Header -->
+                        <div class="rounded-4 p-2 mb-4 shadow" style="background-color: var(--bs-gray-200)">
+                            <h5 class="fw-bold my-1 ms-0 p-0" style="color: var(--bs-gray-900); font-size: 1rem;"><i class="fa-solid fa-link mx-2"></i>Bagikan Undangan</h5>
+                        </div>
+
+                        <!-- Tautan utama -->
+                        <div class="p-3 bg-theme-auto mb-3 rounded-4 shadow">
+                            <p class="mx-0 mt-0 mb-2 p-0 fw-bold"><i class="fa-solid fa-globe me-2"></i>Tautan Undangan</p>
+                            <div class="input-group input-group-sm mb-2">
+                                <input type="text" class="form-control form-control-sm rounded-start-4 shadow-sm" id="share-main-url" readonly placeholder="Memuat...">
+                                <button class="btn btn-sm btn-outline-secondary rounded-end-4 shadow-sm" type="button" data-copy="" onclick="undangan.util.copy(this)" id="share-main-copy" aria-label="Salin tautan"><i class="fa-solid fa-copy"></i></button>
+                            </div>
+                            <div class="d-flex align-items-center gap-2 flex-wrap">
+                                <a class="btn btn-sm btn-outline-primary rounded-4 shadow-sm" id="share-main-open" href="#" target="_blank" rel="noopener"><i class="fa-solid fa-arrow-up-right-from-square me-1"></i>Buka undangan</a>
+                                <span class="badge text-bg-secondary subscription-badge" id="share-status">-</span>
+                            </div>
+                        </div>
+
+                        <!-- Tautan satu tamu -->
+                        <div class="p-3 bg-theme-auto mb-3 rounded-4 shadow">
+                            <p class="mx-0 mt-0 mb-2 p-0 fw-bold"><i class="fa-solid fa-user-tag me-2"></i>Tautan untuk Satu Tamu</p>
+                            <label class="form-label my-1" for="share-guest-name" style="font-size: 0.8rem;">Nama tamu</label>
+                            <input type="text" class="form-control form-control-sm rounded-4 shadow-sm mb-2" id="share-guest-name" maxlength="80" placeholder="Budi Santoso" oninput="undangan.admin.share.single()">
+                            <div class="input-group input-group-sm mb-2">
+                                <input type="text" class="form-control form-control-sm rounded-start-4 shadow-sm" id="share-guest-url" readonly placeholder="Tautan muncul di sini">
+                                <button class="btn btn-sm btn-outline-secondary rounded-end-4 shadow-sm" type="button" data-copy="" onclick="undangan.util.copy(this)" id="share-guest-copy" aria-label="Salin tautan tamu"><i class="fa-solid fa-copy"></i></button>
+                            </div>
+                            <a class="btn btn-sm btn-success rounded-4 shadow-sm disabled" id="share-guest-wa" href="#" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp me-1"></i>Kirim via WhatsApp</a>
+                            <small class="d-block text-secondary mt-2" style="font-size: 0.72rem;">Nama tamu tampil di layar pembuka ("Kepada Yth ...") dan otomatis mengisi kolom nama pada form ucapan.</small>
+                        </div>
+
+                        <!-- Massal -->
+                        <div class="p-3 bg-theme-auto mb-4 rounded-4 shadow">
+                            <p class="mx-0 mt-0 mb-2 p-0 fw-bold"><i class="fa-solid fa-users me-2"></i>Banyak Tamu Sekaligus</p>
+                            <label class="form-label my-1" for="share-bulk-names" style="font-size: 0.8rem;">Satu nama per baris</label>
+                            <textarea class="form-control form-control-sm rounded-4 shadow-sm mb-2" id="share-bulk-names" rows="4" maxlength="4000" placeholder="Budi Santoso&#10;Siti Aminah&#10;Keluarga Hartono"></textarea>
+                            <div class="d-flex gap-1 flex-wrap mb-2">
+                                <button type="button" class="btn btn-sm btn-primary rounded-4 shadow-sm" onclick="undangan.admin.share.bulk()"><i class="fa-solid fa-wand-magic-sparkles me-1"></i>Buat Tautan</button>
+                                <button type="button" class="btn btn-sm btn-outline-secondary rounded-4 shadow-sm" onclick="undangan.admin.share.downloadCsv()"><i class="fa-solid fa-download me-1"></i>Unduh CSV</button>
+                            </div>
+                            <div id="share-bulk-list"></div>
                         </div>
                     </section>
 

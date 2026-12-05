@@ -113,6 +113,26 @@ export const invitations = sqliteTable('invitations', {
 ]);
 
 /* ------------------------------------------------------------------ *
+ * 5b. invitation_media — berkas unggahan penyewa
+ *     Metadata di database, berkas fisik di uploads/media/.
+ * ------------------------------------------------------------------ */
+export const invitationMedia = sqliteTable('invitation_media', {
+    id: text('id').primaryKey(),
+    invitationId: text('invitation_id').notNull().references(() => invitations.id, { onDelete: 'cascade' }),
+    kind: text('kind', {
+        enum: ['groom_photo', 'bride_photo', 'gallery', 'qris', 'music', 'video'],
+    }).notNull(),
+    fileName: text('file_name').notNull(),
+    originalName: text('original_name'),
+    mimeType: text('mime_type').notNull(),
+    sizeBytes: integer('size_bytes').notNull(),
+    sortOrder: integer('sort_order').notNull().default(0),
+    ...timestamps,
+}, (t) => [
+    index('idx_media_invitation_kind').on(t.invitationId, t.kind, t.sortOrder),
+]);
+
+/* ------------------------------------------------------------------ *
  * 6. payment_accounts — tujuan transfer/QRIS yang diatur admin
  * ------------------------------------------------------------------ */
 export const paymentAccounts = sqliteTable('payment_accounts', {

@@ -3,6 +3,9 @@ import { request, HTTP_GET } from '../../connection/request.js';
 
 const PLACEHOLDER = '/assets/images/placeholder.webp';
 
+/** Latar dekoratif bawaan untuk bagian Home. */
+const DEFAULT_BACKDROP = '/assets/images/bg.webp';
+
 const HEART_PATH = 'm8 2.748-.717-.737C5.6.281 2.514.878 1.4 3.053c-.523 1.023-.641 2.5.314 4.385.92 1.815 2.834 3.989 6.286 6.357 3.452-2.368 5.365-4.542 6.286-6.357.955-1.886.838-3.362.314-4.385C13.486.878 10.4.28 8.717 2.01zM8 15C-7.333 4.868 3.279-3.04 7.824 1.143q.09.083.176.171a3 3 0 0 1 .176-.17C12.72-3.042 23.333 4.867 8 15';
 
 /**
@@ -50,12 +53,25 @@ export const render = (() => {
     </div>`;
 
     /**
+     * Foto utama yang diunggah penyewa (boleh kosong).
      * @returns {string}
      */
-    const cover = () => {
-        const h = inv.data?.headline ?? {};
-        return h.cover || inv.data?.groom?.photo || PLACEHOLDER;
-    };
+    const coverPhoto = () => inv.data?.headline?.cover || '';
+
+    /**
+     * Placeholder netral saat penyewa belum mengunggah foto utama.
+     *
+     * Dirender sebagai elemen CSS (bukan berkas gambar) sehingga tidak ada
+     * permintaan HTTP dan tidak mungkin tampil basi karena cache.
+     * @returns {string}
+     */
+    const photoPlaceholder = () => '<div class="photo-placeholder mx-auto my-4" aria-hidden="true"><i class="fa-solid fa-heart"></i></div>';
+
+    /**
+     * Latar dekoratif Home: pakai foto utama bila ada.
+     * @returns {string}
+     */
+    const backdrop = () => coverPhoto() || DEFAULT_BACKDROP;
 
     /**
      * @param {object|undefined} person
@@ -85,10 +101,12 @@ export const render = (() => {
         const h = inv.data?.headline ?? {};
 
         util.safeInnerHTML(section, `
-            <img src="${PLACEHOLDER}" data-src="${esc(cover())}" alt="bg" class="position-absolute opacity-25 top-50 start-50 translate-middle bg-cover-home">
+            <img src="${PLACEHOLDER}" data-src="${esc(backdrop())}" alt="bg" class="position-absolute opacity-25 top-50 start-50 translate-middle bg-cover-home">
             <div class="position-relative text-center bg-overlay-auto" style="background-color: unset;">
                 <h1 class="font-esthetic pt-5 pb-4 fw-medium" style="font-size: 2.25rem;">${esc(h.title || 'Undangan Pernikahan')}</h1>
-                ${imgTag(cover(), 'mempelai', 'img-center-crop rounded-circle border border-3 border-light shadow my-4 mx-auto cursor-pointer', 'onclick="undangan.guest.modal(this)"')}
+                ${coverPhoto()
+                    ? imgTag(coverPhoto(), 'mempelai', 'img-center-crop rounded-circle border border-3 border-light shadow my-4 mx-auto cursor-pointer', 'onclick="undangan.guest.modal(this)"')
+                    : photoPlaceholder()}
                 <h2 class="font-esthetic my-4" style="font-size: 2.25rem;">${esc(h.coupleLabel || '')}</h2>
                 <p class="my-2" style="font-size: 1.25rem;">${esc(h.dateLabel || '')}</p>
                 <button class="btn btn-outline-auto btn-sm shadow rounded-pill px-3 py-1" style="font-size: 0.825rem;">
@@ -101,6 +119,39 @@ export const render = (() => {
                 </div>
                 <p class="pb-4 m-0 text-secondary" style="font-size: 0.825rem;">Scroll Down</p>
             </div>`);
+    };
+
+    /* ------------------------------------------------------------------ *
+     * Layar pembuka (Welcome) — di luar #root, jadi tidak ikut hidrasi section
+     * ------------------------------------------------------------------ */
+    const renderWelcome = () => {
+        const welcome = el('welcome');
+
+        if (!welcome) {
+            return;
+        }
+
+        const h = inv.data?.headline ?? {};
+        const img = welcome.querySelector('img');
+        const headings = welcome.querySelectorAll('h2');
+        const photo = coverPhoto();
+
+        if (img) {
+            if (photo) {
+                img.setAttribute('data-src', photo);
+                img.setAttribute('alt', h.coupleLabel || 'mempelai');
+            } else {
+                // Ganti <img> dengan placeholder CSS sebelum image.init(),
+                // agar tidak ada permintaan berkas untuk foto netral.
+                img.insertAdjacentHTML('beforebegin', photoPlaceholder());
+                img.remove();
+            }
+        }
+
+        // headings[0] = "The Wedding Of", headings[1] = nama pasangan
+        if (headings[1]) {
+            headings[1].textContent = h.coupleLabel || '';
+        }
     };
 
     /* ------------------------------------------------------------------ *
@@ -470,6 +521,7 @@ export const render = (() => {
         inv = res.data;
 
         updateMeta();
+        renderWelcome();
         renderHome();
         renderBride();
         renderQuotes();

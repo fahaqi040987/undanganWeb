@@ -9,6 +9,7 @@ import { catalogRouter } from './catalog.routes.js';
 import { orderRouter } from './order.routes.js';
 import { guestRouter } from './guest.routes.js';
 import { adminRouter } from './admin.routes.js';
+import { mediaRouter } from './media.routes.js';
 
 /**
  * Router utama yang dipasang pada prefix /api.
@@ -23,5 +24,6 @@ apiRouter.use(publicRouter);
 apiRouter.use(userRouter);
 apiRouter.use(invitationRouter);
 apiRouter.use(orderRouter);
+apiRouter.use(mediaRouter);
 apiRouter.use(guestRouter);
 apiRouter.use(adminRouter);

@@ -3,6 +3,8 @@ import { navbar } from './navbar.js';
 import { themePicker } from './theme-picker.js';
 import { invitationForm } from './invitation-form.js';
 import { billing } from './billing.js';
+import { mediaUploader } from './media-uploader.js';
+import { share } from './share.js';
 import { util } from '../../common/util.js';
 import { dto } from '../../connection/dto.js';
 import { theme } from '../../common/theme.js';
@@ -20,9 +22,9 @@ export const admin = (() => {
      */
     const getUserStats = () => auth.getDetailUser().then((res) => {
 
-        util.safeInnerHTML(document.getElementById('dashboard-name'), `${util.escapeHtml(res.data.name)}<i class="fa-solid fa-hands text-warning ms-2"></i>`);
+        util.safeInnerHTML(document.getElementById('dashboard-name'), `${util.escapeHtml(res.data.name)}<i class="fa-solid fa-circle-user text-warning ms-2"></i>`);
         document.getElementById('dashboard-email').textContent = res.data.email;
-        document.getElementById('dashboard-accesskey').value = res.data.access_key;
+      document.getElementById('dashboard-accesskey').value = res.data.access_key;
         document.getElementById('button-copy-accesskey').setAttribute('data-copy', res.data.access_key);
 
         document.getElementById('form-name').value = util.escapeHtml(res.data.name);
@@ -39,6 +41,8 @@ export const admin = (() => {
 
         themePicker.init(res.data.theme_id);
         invitationForm.init();
+        mediaUploader.init().catch(() => {});
+        share.init();
         billing.init();
 
         request(HTTP_GET, '/api/stats').token(session.getToken()).withCache(1000 * 30).withForceCache().send().then((resp) => {
@@ -177,7 +181,7 @@ export const admin = (() => {
                     return;
                 }
 
-                util.safeInnerHTML(document.getElementById('dashboard-name'), `${util.escapeHtml(name.value)}<i class="fa-solid fa-hands text-warning ms-2"></i>`);
+                util.safeInnerHTML(document.getElementById('dashboard-name'), `${util.escapeHtml(name.value)}<i class="fa-solid fa-circle-user text-warning ms-2"></i>`);
                 util.notify('Success change name').success();
             })
             .finally(() => {
@@ -223,8 +227,8 @@ export const admin = (() => {
     };
 
     /**
-     * @param {HTMLFormElement} form 
-     * @param {string|null} [query=null] 
+     * @param {HTMLFormElement} form
+     * @param {string|null} [query=null]
      * @returns {void}
      */
     const openLists = (form, query = null) => {
@@ -368,6 +372,8 @@ export const admin = (() => {
                 themePicker,
                 invitationForm,
                 billing,
+                mediaUploader,
+                share,
                 logout,
                 tenor,
                 download,

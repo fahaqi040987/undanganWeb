@@ -113,6 +113,15 @@ export const requireByUserId = async (userId) => {
 };
 
 /**
+ * @param {string} id
+ * @returns {Promise<any|null>}
+ */
+export const findById = async (id) => {
+    const rows = await db.select().from(invitations).where(eq(invitations.id, id)).limit(1);
+    return rows[0] ?? null;
+};
+
+/**
  * Ambil undangan milik user; buat otomatis jika belum ada.
  * Bersifat self-healing sehingga pendaftaran tidak perlu transaksi lintas tabel.
  * @param {{ id: string, name: string }} user

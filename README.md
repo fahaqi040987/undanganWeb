@@ -1,6 +1,6 @@
-# 💌 Undangan Online Multi-Tema dengan Sewa Langganan
+# 💌 HapWed — Undangan Online Multi-Tema dengan Sewa Langganan
 
-Aplikasi undangan pernikahan online: **penyewa** memilih tema, mengisi konten undangan, lalu menyewa dalam hitungan bulan. **Super admin** mengatur katalog tema, paket, dan harga, serta memverifikasi pembayaran.
+**HapWed** adalah aplikasi undangan pernikahan online: **penyewa** memilih tema, mengisi konten undangan, lalu menyewa dalam hitungan bulan. **Super admin** mengatur katalog tema, paket, dan harga, serta memverifikasi pembayaran.
 
 Dibangun di atas template undangan [dewanakl/undangan](https://github.com/dewanakl/undangan) dengan tambahan backend Express + SQLite.
 
@@ -83,8 +83,8 @@ Buka `http://localhost:8080`.
 
 | Peran | Email | Password |
 |---|---|---|
-| Super admin | `admin@ulems.test` | `Admin#12345` |
-| Penyewa demo | `demo@ulems.test` | `Demo#12345` |
+| Super admin | `admin@hapwed.test` | `Admin#12345` |
+| Penyewa demo | `demo@hapwed.test` | `Demo#12345` |
 
 > **Penting sebelum produksi:**
 > ```bash
@@ -105,6 +105,49 @@ Buka `http://localhost:8080`.
 | `npm run lint:js` / `lint:css` / `lint:html` | Lint |
 
 ---
+
+## 📤 Unggah Media Undangan
+
+Penyewa mengunggah foto mempelai, gambar QRIS, musik, video, dan galeri langsung
+dari dashboard — tidak ada lagi pengisian URL manual.
+
+| Jenis | Format | Batas |
+|---|---|---|
+| Foto mempelai & QRIS | JPG / PNG / WEBP | 5 MB |
+| Galeri | JPG / PNG / WEBP | 5 MB/foto, maks 30 foto |
+| Musik | MP3 / M4A | 15 MB |
+| Video | MP4 | 50 MB |
+
+- Metadata disimpan di tabel `invitation_media`; berkas fisik di `uploads/media/`.
+- Berkas disajikan lewat `GET /media/:id` dengan nama acak (tidak dapat ditebak).
+- **Galeri hanya dapat diunggah selama langganan aktif** (foto, QRIS, musik, dan video tidak dibatasi).
+- Batas dapat diubah lewat `.env`: `MAX_IMAGE_MB`, `MAX_AUDIO_MB`, `MAX_VIDEO_MB`, `MAX_GALLERY_ITEMS`.
+
+### Normalisasi otomatis (sharp)
+
+Setiap gambar yang diunggah dinormalkan sebelum disimpan:
+
+| Jenis | Hasil |
+|---|---|
+| Galeri | 4:5 potret (maks 1080×1350), WebP q82 |
+| Foto utama / mempelai | 1:1 (maks 1080×1080 / 900×900), WebP q82 |
+| QRIS | **tanpa crop**, lossless PNG, maks 1200 px |
+
+- Orientasi EXIF diterapkan (foto HP tidak miring), metadata dibuang.
+- `withoutEnlargement` — foto kecil tidak dipaksa membesar.
+- Berkas yang bukan gambar valid ditolak `400` (MIME dari klien tidak dipercaya).
+
+Normalkan ulang foto lama:
+
+```bash
+npm run media:normalize -- --dry-run   # lihat rencana
+npm run media:normalize                # terapkan
+```
+
+Skrip ini idempoten: gambar yang sudah sesuai target dilewati sehingga tidak
+mengalami kompresi lossy berulang.
+
+> `uploads/` wajib berada di volume persisten saat produksi dan ikut di-backup.
 
 ## 🔁 Alur Bisnis
 
@@ -153,13 +196,13 @@ Perpanjangan: `ends_at baru = max(sekarang, ends_at lama) + durasi paket`.
 ## 🔌 Ringkasan API
 
 **Publik**
-`GET /api/themes` · `GET /api/plans` · `GET /api/payment-accounts` · `GET /api/catalog` · `GET /api/public/invitation/:slug` · `GET /api/health`
+`GET /api/themes` · `GET /api/plans` · `GET /api/payment-accounts` · `GET /api/catalog` · `GET /api/public/invitation/:slug` · `GET /media/:id` · `GET /api/health`
 
 **Auth**
 `POST /api/auth/register` · `GET /api/auth/verify` · `POST /api/auth/login` · `POST /api/session` · `POST /api/auth/forgot` · `POST /api/auth/reset` · `GET /api/auth/me`
 
 **Penyewa** (Bearer JWT)
-`GET|PATCH /api/user` · `PUT /api/key` · `GET|PUT /api/invitation` · `PUT /api/invitation/slug` · `POST|GET /api/orders` · `POST /api/orders/:id/proof` · `GET /api/subscription` · `GET /api/stats` · `GET /api/download`
+`GET|PATCH /api/user` · `PUT /api/key` · `GET|PUT /api/invitation` · `PUT /api/invitation/slug` · `POST /api/media/:kind` · `DELETE /api/media/:id` · `PUT /api/media/order` · `POST|GET /api/orders` · `POST /api/orders/:id/proof` · `GET /api/subscription` · `GET /api/stats` · `GET /api/download`
 
 **Tamu** (header `x-access-key`)
 `GET /api/v2/config` · `GET /api/v2/comment` · `POST /api/comment` · `PUT|DELETE /api/comment/:own` · `POST|PATCH /api/comment/:id` (like)

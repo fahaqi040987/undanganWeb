@@ -74,7 +74,7 @@ const seedUsers = async () => {
     });
     console.log(`  super admin : ${adminEmail}`);
 
-    const demoEmail = 'demo@ulems.test';
+    const demoEmail = 'demo@hapwed.test';
     const demoExisting = await db.select().from(users).where(eq(users.email, demoEmail)).limit(1);
 
     let demoUserId = demoExisting[0]?.id;

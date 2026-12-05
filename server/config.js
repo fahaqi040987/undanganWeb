@@ -73,6 +73,7 @@ const resolveFromRoot = (target) => path.isAbsolute(target) ? target : path.join
 const databasePath = resolveFromRoot(toStr(process.env.DATABASE_PATH, './data/app.db'));
 const uploadDir = resolveFromRoot(toStr(process.env.UPLOAD_DIR, './uploads'));
 const proofDir = path.join(uploadDir, 'proof');
+const mediaDir = path.join(uploadDir, 'media');
 
 export const config = Object.freeze({
     env: nodeEnv,
@@ -82,7 +83,7 @@ export const config = Object.freeze({
 
     port: toInt(process.env.PORT, 8080),
     appUrl: toStr(process.env.APP_URL, 'http://localhost:8080').replace(/\/+$/, ''),
-    appName: toStr(process.env.APP_NAME, 'Ulems'),
+    appName: toStr(process.env.APP_NAME, 'HapWed'),
     rootDir,
 
     /**
@@ -95,11 +96,13 @@ export const config = Object.freeze({
         js: path.join(rootDir, 'js'),
         dist: path.join(rootDir, 'dist'),
         proof: proofDir,
+        media: mediaDir,
     }),
 
     databasePath,
     uploadDir,
     proofDir,
+    mediaDir,
 
     jwt: Object.freeze({
         secret: jwtSecret.length >= 32 ? jwtSecret : 'dev-only-secret-jangan-dipakai-production-32',
@@ -110,8 +113,23 @@ export const config = Object.freeze({
     upload: Object.freeze({
         dir: uploadDir,
         proofDir,
+        mediaDir,
         maxBytes: toInt(process.env.MAX_UPLOAD_MB, 5) * 1024 * 1024,
         allowedMime: Object.freeze(['image/jpeg', 'image/png', 'image/webp', 'application/pdf']),
+    }),
+
+    /**
+     * Batas unggahan media undangan (per jenis berkas).
+     */
+    media: Object.freeze({
+        dir: mediaDir,
+        imageMaxBytes: toInt(process.env.MAX_IMAGE_MB, 5) * 1024 * 1024,
+        audioMaxBytes: toInt(process.env.MAX_AUDIO_MB, 15) * 1024 * 1024,
+        videoMaxBytes: toInt(process.env.MAX_VIDEO_MB, 50) * 1024 * 1024,
+        galleryMax: toInt(process.env.MAX_GALLERY_ITEMS, 30),
+        imageMime: Object.freeze(['image/jpeg', 'image/png', 'image/webp']),
+        audioMime: Object.freeze(['audio/mpeg', 'audio/mp4', 'audio/mp3', 'audio/x-mpeg']),
+        videoMime: Object.freeze(['video/mp4']),
     }),
 
     smtp: Object.freeze({
@@ -120,7 +138,7 @@ export const config = Object.freeze({
         secure: toBool(process.env.SMTP_SECURE, false),
         user: toStr(process.env.SMTP_USER),
         pass: toStr(process.env.SMTP_PASS, ''),
-        from: toStr(process.env.MAIL_FROM, `${toStr(process.env.APP_NAME, 'Ulems')} <no-reply@localhost>`),
+        from: toStr(process.env.MAIL_FROM, `${toStr(process.env.APP_NAME, 'HapWed')} <no-reply@localhost>`),
         get enabled() {
             return this.host.length > 0;
         },
@@ -150,7 +168,7 @@ export const config = Object.freeze({
  * @returns {void}
  */
 export const ensureRuntimeDirs = () => {
-    [path.dirname(config.databasePath), config.uploadDir, config.proofDir].forEach((dir) => {
+    [path.dirname(config.databasePath), config.uploadDir, config.proofDir, config.mediaDir].forEach((dir) => {
         fs.mkdirSync(dir, { recursive: true });
     });
 };

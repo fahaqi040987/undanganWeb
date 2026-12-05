@@ -24,13 +24,11 @@ export const invitationForm = (() => {
         ['inv-groom-order', 'groom.order'],
         ['inv-groom-father', 'groom.father'],
         ['inv-groom-mother', 'groom.mother'],
-        ['inv-groom-photo', 'groom.photo'],
 
         ['inv-bride-name', 'bride.name'],
         ['inv-bride-order', 'bride.order'],
         ['inv-bride-father', 'bride.father'],
         ['inv-bride-mother', 'bride.mother'],
-        ['inv-bride-photo', 'bride.photo'],
 
         ['inv-akad-date', 'events.akad.date'],
         ['inv-akad-start', 'events.akad.timeStart'],
@@ -43,18 +41,13 @@ export const invitationForm = (() => {
         ['inv-location-maps', 'events.akad.mapsUrl'],
 
         ['inv-dresscode-note', 'dresscode.note'],
-        ['inv-dresscode-colors', 'dresscode.colors'],
 
         ['inv-gift-bank-name', 'gift.bank.name'],
         ['inv-gift-bank-number', 'gift.bank.number'],
         ['inv-gift-bank-holder', 'gift.bank.holder'],
-        ['inv-gift-qris', 'gift.qris'],
         ['inv-gift-phone', 'gift.phone'],
         ['inv-gift-address', 'gift.address'],
 
-        ['inv-music', 'music'],
-        ['inv-video', 'video'],
-        ['inv-gallery', 'gallery'],
     ]);
 
     /**
@@ -93,6 +86,107 @@ export const invitationForm = (() => {
     /* ------------------------------------------------------------------ *
      * Baris dinamis (kisah cinta & kutipan)
      * ------------------------------------------------------------------ */
+
+    /**
+     * Palet warna dress code siap pakai.
+     */
+    const DRESS_PRESETS = Object.freeze({
+        earth: ['#8b5e34', '#c8a97e', '#e9d8a6', '#5a4632'],
+        pastel: ['#fde8ef', '#e0f2f1', '#fff9c4', '#e1d5f5'],
+        mono: ['#ffffff', '#d9d9d9', '#8c8c8c', '#1a1a1a'],
+        gold: ['#c9a227', '#e6d5a8', '#8c6d1f'],
+        sage: ['#e8efe2', '#b7c9a8', '#7c8f6f'],
+    });
+
+    const MAX_DRESS_COLORS = 8;
+
+    /**
+     * Satu baris pemilih warna.
+     * @param {string} hex
+     * @returns {string}
+     */
+    const dressRow = (hex) => {
+        const value = /^#[0-9a-fA-F]{6}$/.test(String(hex)) ? String(hex) : '#ffffff';
+
+        return `<div class="d-flex align-items-center gap-1 mb-1" data-dress-row>
+            <input type="color" class="form-control form-control-color form-control-sm rounded-3 shadow-sm p-1" value="${util.escapeHtml(value)}" oninput="undangan.admin.invitationForm.syncDressLabel(this)" aria-label="Warna dress code">
+            <span class="text-secondary" data-dress-label style="font-size: 0.72rem; font-family: monospace;">${util.escapeHtml(value)}</span>
+            <button type="button" class="btn btn-sm btn-outline-danger rounded-3 py-0 px-2 ms-auto" onclick="undangan.admin.invitationForm.removeDressColor(this)" aria-label="Hapus warna"><i class="fa-solid fa-trash-can"></i></button>
+        </div>`;
+    };
+
+    /**
+     * @param {HTMLInputElement} input
+     * @returns {void}
+     */
+    const syncDressLabel = (input) => {
+        const label = input.parentElement?.querySelector('[data-dress-label]');
+
+        if (label) {
+            label.textContent = input.value;
+        }
+    };
+
+    /**
+     * @returns {string[]}
+     */
+    const readDressColors = () => Array.from(el('dresscode-color-list')?.querySelectorAll('[data-dress-row]') ?? [])
+        .map((row) => row.querySelector('input[type="color"]')?.value ?? '')
+        .filter((value) => value.length > 0);
+
+    /**
+     * @param {string[]} colors
+     * @returns {void}
+     */
+    const renderDressColors = (colors) => {
+        const list = el('dresscode-color-list');
+
+        if (!list) {
+            return;
+        }
+
+        const safe = Array.isArray(colors) ? colors.slice(0, MAX_DRESS_COLORS) : [];
+        util.safeInnerHTML(list, safe.map(dressRow).join(''));
+    };
+
+    /**
+     * @param {string} [hex='#ffffff']
+     * @returns {void}
+     */
+    const addDressColor = (hex = '#ffffff') => {
+        const list = el('dresscode-color-list');
+
+        if (!list) {
+            return;
+        }
+
+        if (list.querySelectorAll('[data-dress-row]').length >= MAX_DRESS_COLORS) {
+            util.notify(`Maksimal ${MAX_DRESS_COLORS} warna`).warning();
+            return;
+        }
+
+        list.insertAdjacentHTML('beforeend', dressRow(hex));
+    };
+
+    /**
+     * @param {HTMLButtonElement} button
+     * @returns {void}
+     */
+    const removeDressColor = (button) => {
+        button.closest('[data-dress-row]')?.remove();
+    };
+
+    /**
+     * @param {string} name
+     * @returns {void}
+     */
+    const applyDressPreset = (name) => {
+        const preset = DRESS_PRESETS[name];
+
+        if (preset) {
+            renderDressColors(preset);
+        }
+    };
 
     /**
      * @param {string} containerId
@@ -200,20 +294,11 @@ export const invitationForm = (() => {
 
             const value = getPath(inv?.data, path);
 
-            if (id === 'inv-dresscode-colors') {
-                input.value = Array.isArray(value) ? value.join(', ') : '';
-                return;
-            }
-
-            if (id === 'inv-gallery') {
-                input.value = Array.isArray(value) ? value.join('\n') : '';
-                return;
-            }
-
             input.value = value ?? '';
         });
 
         renderLists();
+        renderDressColors(getPath(inv?.data, 'dresscode.colors'));
     };
 
     /**
@@ -226,16 +311,6 @@ export const invitationForm = (() => {
             const input = el(id);
 
             if (!input) {
-                return;
-            }
-
-            if (id === 'inv-dresscode-colors') {
-                setPath(data, path, input.value.split(',').map((v) => v.trim()).filter(Boolean));
-                return;
-            }
-
-            if (id === 'inv-gallery') {
-                setPath(data, path, input.value.split('\n').map((v) => v.trim()).filter(Boolean));
                 return;
             }
 
@@ -263,6 +338,7 @@ export const invitationForm = (() => {
             }))
             .filter((q) => q.text.length > 0);
 
+        setPath(data, 'dresscode.colors', readDressColors());
         setPath(data, 'story', story);
         setPath(data, 'quotes', quotes);
 
@@ -282,10 +358,50 @@ export const invitationForm = (() => {
     };
 
     /**
+     * Pola tautan Google Maps yang diterima.
+     * Contoh: maps.app.goo.gl/…, goo.gl/maps/…, google.com/maps/…, maps.google.com/…
+     */
+    const MAPS_PATTERN = /^https?:\/\/(maps\.app\.goo\.gl\/|goo\.gl\/maps\/|(www\.)?google\.[a-z.]+\/maps|maps\.google\.[a-z.]+\/)/i;
+
+    /**
+     * Buka Google Maps berdasarkan alamat yang sudah diisi.
+     * @returns {void}
+     */
+    const openMaps = () => {
+        const address = el('inv-location-address')?.value.trim() ?? '';
+        const couple = el('inv-headline-couple')?.value.trim() ?? '';
+        const query = address.length > 0 ? address : couple;
+
+        if (query.length === 0) {
+            util.notify('Isi alamat lokasi terlebih dahulu').warning();
+            return;
+        }
+
+        const url = new URL('https://www.google.com/maps/search/');
+        url.searchParams.set('api', '1');
+        url.searchParams.set('query', query);
+
+        window.open(url.toString(), '_blank', 'noopener');
+    };
+
+    /**
      * @param {HTMLButtonElement} button
      * @returns {void}
      */
     const save = (button) => {
+        const mapsInput = el('inv-location-maps');
+        const mapsEmpty = el('inv-location-maps-empty');
+
+        if (mapsEmpty?.checked && mapsInput) {
+            mapsInput.value = '';
+        }
+
+        if (mapsInput && mapsInput.value.trim().length > 0 && !MAPS_PATTERN.test(mapsInput.value.trim())) {
+            util.notify('Tautan Google Maps tidak dikenali. Salin lewat tombol "Bagikan" di Google Maps.').warning();
+            mapsInput.focus();
+            return;
+        }
+
         const btn = util.disableButton(button);
 
         request(HTTP_PUT, '/api/invitation')
@@ -315,6 +431,11 @@ export const invitationForm = (() => {
         init,
         load,
         save,
+        openMaps,
+        addDressColor,
+        removeDressColor,
+        applyDressPreset,
+        syncDressLabel,
         addStory,
         addQuote,
         removeRow,

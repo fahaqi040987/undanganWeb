@@ -9,10 +9,11 @@ import { errorHandler, notFoundHandler } from './middleware/error.js';
 import { globalLimiter } from './middleware/ratelimit.js';
 import { apiRouter } from './routes/index.js';
 import { renderDemoPage, renderInvitationPage, resolveDateTime } from './lib/invitation-page.js';
-import { versionScripts } from './lib/asset-version.js';
+import { versionAssets } from './lib/asset-version.js';
 import { startExpireJob } from './jobs/expire-subscriptions.js';
 import * as invitationService from './services/invitation.service.js';
 import * as themeService from './services/theme.service.js';
+import * as mediaService from './services/media.service.js';
 
 ensureRuntimeDirs();
 
@@ -72,6 +73,37 @@ app.use('/dist', express.static(config.publicDirs.dist, { ...staticOptions, maxA
 app.use('/api', globalLimiter, apiRouter);
 
 /* ------------------------------------------------------------------ *
+ * Berkas media undangan (publik)
+ *
+ * Nama berkas acak 24 karakter sehingga tidak dapat ditebak. Cache panjang
+ * karena URL bersifat permanen (tidak pernah ditimpa).
+ * ------------------------------------------------------------------ */
+app.get('/media/:id', async (req, res) => {
+    const row = await mediaService.findById(String(req.params.id));
+
+    if (!row) {
+        return res.status(404).type('text/plain').send('Media tidak ditemukan.');
+    }
+
+    const invitation = await invitationService.findById(row.invitationId);
+
+    if (!invitation || invitation.status === 'suspended') {
+        return res.status(404).type('text/plain').send('Media tidak tersedia.');
+    }
+
+    const absolute = mediaService.filePath(row.fileName);
+
+    if (!fs.existsSync(absolute)) {
+        return res.status(404).type('text/plain').send('Berkas media hilang.');
+    }
+
+    res.set('Cache-Control', 'public, max-age=31536000, immutable');
+    res.type(row.mimeType);
+
+    return res.sendFile(absolute);
+});
+
+/* ------------------------------------------------------------------ *
  * Halaman
  * ------------------------------------------------------------------ */
 /**
@@ -83,7 +115,7 @@ app.use('/api', globalLimiter, apiRouter);
  */
 const sendHtml = (res, html) => {
     res.set('Cache-Control', 'no-cache');
-    return res.type('html').send(versionScripts(html));
+    return res.type('html').send(versionAssets(html));
 };
 
 /**
