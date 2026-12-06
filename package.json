@@ -10,6 +10,7 @@
     "scripts": {
         "dev": "concurrently -k -n api,bundle -c cyan,magenta \"node --watch server/index.js\" \"esbuild js/*.js --bundle --outdir=dist --watch=forever\"",
         "start": "node server/index.js",
+        "svc": "bash scripts/service.sh",
         "build": "esbuild js/*.js --bundle --minify --outdir=dist",
         "build:public": "npm run build && node --input-type=commonjs -e \"const fs = require('fs-extra'); fs.ensureDir('public').then(() => Promise.all(['assets', 'css', 'dist', 'index.html', 'dashboard.html', 'console.html'].filter(fs.existsSync).map((f) => fs.copy(f, 'public/' + f)))).then(() => console.log('Build public selesai'));\"",
         "lint:js": "eslint js server",

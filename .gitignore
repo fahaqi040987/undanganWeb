@@ -23,3 +23,6 @@ uploads/
 
 # os
 .DS_Store
+
+# runtime helper (pid & log service)
+.run/
